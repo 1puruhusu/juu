@@ -66,7 +66,7 @@ public final class AutoTest {
         if (t == 240) shot(mc, "2_aim.png");
         if (t == 242) mc.options.keyUse.setDown(false);
         if (t == 260) mc.options.keyAttack.setDown(true);
-        if (t == 262) shot(mc, "3_fire.png");
+        if (t == 261) shot(mc, "3_fire.png");
         if (t == 266) shot(mc, "4_marker.png");
         if (t == 272) mc.options.keyAttack.setDown(false);
         if (t == 300) { report(mc, "after_auto"); KeyMapping.click(ClientSetup.MODE.getKey()); }

@@ -43,6 +43,7 @@ public final class Feedback {
         Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
         double side = aiming ? 0 : player.getMainArm() == HumanoidArm.RIGHT ? 0.25 : -0.25;
         Vec3 p = player.getEyePosition().add(look.scale(1.4)).add(right.scale(side)).add(0, -0.2, 0);
+        if (aiming || shots % 2 != 0) return;   // 煙は視界を塞がないように間引く
         Vec3 v = player.getDeltaMovement();
         player.level().addParticle(ParticleTypes.SMOKE, p.x, p.y, p.z, v.x, 0.01, v.z);
     }

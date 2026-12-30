@@ -62,6 +62,7 @@ public final class ClientEvents {
             if (active) Network.CHANNEL.sendToServer(new Network.Action(false));
         }
 
+        Feedback.tick(player);
         if (cooldown > 0) cooldown--;
         boolean trigger = active && mc.options.keyAttack.isDown();
         if (trigger && cooldown == 0 && !(RifleItem.isSemi(stack) && triggerHeld)
@@ -85,7 +86,6 @@ public final class ClientEvents {
         triggerHeld = trigger;
 
         applyRecoil(player);
-        Feedback.tick(player);
     }
 
     /** 跳ね上がりを滑らかに適用し、撃ち終わったら半分ほど戻す。 */
