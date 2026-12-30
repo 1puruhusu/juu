@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.event.ViewportEvent;
@@ -130,12 +131,18 @@ public final class ClientEvents {
             if (aim > 0F) event.setCanceled(true);
             return;
         }
+        Feedback.drawingHand = true;
         float a = Mth.lerp(event.getPartialTick(), aimO, aim);
         int side = mc.player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
         float y = 0.52F - MODEL_TRANSLATE_Y / 16F - MODEL_SCALE * (MODEL_SIGHT_Y - 8F) / 16F;
         PoseStack pose = event.getPoseStack();
         pose.translate(-0.56F * side * a, y * a, -0.3F * a);
         Feedback.animate(pose, event.getItemStack(), event.getPartialTick(), side, a);
+    }
+
+    @SubscribeEvent
+    public static void onGui(RenderGuiEvent.Pre event) {
+        Feedback.drawingHand = false;
     }
 
     @SubscribeEvent

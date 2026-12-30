@@ -25,6 +25,8 @@ public final class Feedback {
     /** 命中通知を受けた回数（胴・頭・撃破）。テストでも参照する。 */
     static final int[] HITS = new int[3];
     static int shots;
+    /** 一人称の手を描いている間だけ true。アイテム欄のアイコンは光らせない。 */
+    static boolean drawingHand;
 
     public static void play(SoundEvent sound, float pitch) {
         Minecraft mc = Minecraft.getInstance();
@@ -69,7 +71,9 @@ public final class Feedback {
     }
 
     static boolean showFlash(LivingEntity entity) {
-        return flash > 0 && entity != null && entity == Minecraft.getInstance().player;
+        Minecraft mc = Minecraft.getInstance();
+        return flash > 0 && entity != null && entity == mc.player
+                && (drawingHand || !mc.options.getCameraType().isFirstPerson());
     }
 
     /** 一人称の銃の動き: 反動で下がる、装填で傾ける、走行中は下げる。 */
