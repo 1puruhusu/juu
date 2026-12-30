@@ -1,0 +1,9 @@
+{
+  "item.juu.rifle": "小銃",
+  "item.juu.rifle_round": "小銃弾",
+  "itemGroup.juu": "兵器",
+  "key.categories.juu": "兵器",
+  "key.juu.reload": "装填",
+  "key.juu.mode": "射撃モード切替",
+  "entity.juu.bullet": "弾丸"
+}

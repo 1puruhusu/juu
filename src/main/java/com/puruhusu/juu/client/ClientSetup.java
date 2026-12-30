@@ -1,0 +1,53 @@
+package com.puruhusu.juu.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.puruhusu.juu.Juu;
+import com.puruhusu.juu.RifleItem;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.glfw.GLFW;
+
+@Mod.EventBusSubscriber(modid = Juu.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class ClientSetup {
+    public static final KeyMapping RELOAD = new KeyMapping(
+            "key.juu.reload", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.juu");
+    public static final KeyMapping MODE = new KeyMapping(
+            "key.juu.mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.juu");
+
+    @SubscribeEvent
+    public static void keys(RegisterKeyMappingsEvent event) {
+        event.register(RELOAD);
+        event.register(MODE);
+    }
+
+    @SubscribeEvent
+    public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(Juu.BULLET.get(), BulletRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void overlays(RegisterGuiOverlaysEvent event) {
+        event.registerAboveAll("ammo", (gui, graphics, partialTick, width, height) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || mc.options.hideGui) return;
+            ItemStack stack = mc.player.getMainHandItem();
+            if (!(stack.getItem() instanceof RifleItem)) return;
+
+            String reserve = mc.player.getAbilities().instabuild
+                    ? "∞" : String.valueOf(RifleItem.reserve(mc.player));
+            String text = RifleItem.ammo(stack) + " / " + reserve;
+            String mode = RifleItem.reloadTicks(stack) > 0 ? "装填中..."
+                    : RifleItem.isSemi(stack) ? "単発" : "連射";
+            int color = RifleItem.ammo(stack) == 0 ? 0xFF5555 : 0xFFFFFF;
+            graphics.drawString(mc.font, text, width - 12 - mc.font.width(text), height - 30, color);
+            graphics.drawString(mc.font, mode, width - 12 - mc.font.width(mode), height - 18, 0xAAAAAA);
+        });
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "item.juu.rifle": "Rifle",
+  "item.juu.rifle_round": "Rifle Round",
+  "itemGroup.juu": "Weapons",
+  "key.categories.juu": "Weapons",
+  "key.juu.reload": "Reload",
+  "key.juu.mode": "Fire Mode",
+  "entity.juu.bullet": "Bullet"
+}

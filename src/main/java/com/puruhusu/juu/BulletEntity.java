@@ -1,0 +1,140 @@
+package com.puruhusu.juu;
+
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import net.minecraftforge.network.NetworkHooks;
+
+/** 弾道を持つ弾丸。重力と空気抵抗を受ける。単位はブロック/tick。 */
+public class BulletEntity extends Projectile implements IEntityAdditionalSpawnData {
+    public static final double SPEED = 30.0;      // 600 ブロック/秒
+    public static final double GRAVITY = 0.0245;  // 9.8 m/s^2
+    public static final double DRAG = 0.99;
+    private static final int LIFETIME = 40;
+    private static final float DAMAGE = 6.0F;
+    private static final float HEADSHOT = 1.8F;
+
+    public BulletEntity(EntityType<? extends BulletEntity> type, Level level) {
+        super(type, level);
+    }
+
+    public BulletEntity(Level level, LivingEntity owner) {
+        this(Juu.BULLET.get(), level);
+        setOwner(owner);
+        setPos(owner.getX(), owner.getEyeY() - 0.1, owner.getZ());
+    }
+
+    public void launch(float pitch, float yaw, float spreadDegrees) {
+        Vec3 dir = Vec3.directionFromRotation(pitch, yaw);
+        double s = Math.tan(Math.toRadians(spreadDegrees)) * 0.5;
+        dir = dir.add(random.nextGaussian() * s, random.nextGaussian() * s, random.nextGaussian() * s)
+                .normalize();
+        setDeltaMovement(dir.scale(SPEED));
+    }
+
+    @Override
+    protected void defineSynchedData() {
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        Vec3 start = position();
+        Vec3 motion = getDeltaMovement();
+        Vec3 end = start.add(motion);
+
+        if (tickCount > LIFETIME || !level().isLoaded(net.minecraft.core.BlockPos.containing(end))) {
+            if (!level().isClientSide) discard();
+            return;
+        }
+
+        HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+        if (hit.getType() != HitResult.Type.MISS) {
+            if (!level().isClientSide) {
+                if (hit instanceof EntityHitResult e) {
+                    damage(e.getEntity(), start, end);
+                } else if (hit instanceof BlockHitResult b) {
+                    impact(b);
+                }
+            }
+            discard();
+            return;
+        }
+
+        setPos(end.x, end.y, end.z);
+        setDeltaMovement(motion.scale(DRAG).add(0, -GRAVITY, 0));
+    }
+
+    private void damage(Entity target, Vec3 start, Vec3 end) {
+        // 当たった高さで頭部かどうかを判定する
+        double y = target.getBoundingBox().inflate(0.3).clip(start, end).map(v -> v.y).orElse(start.y);
+        boolean head = target instanceof LivingEntity living
+                && y >= living.getEyeY() - living.getBbHeight() * 0.12;
+        DamageSource source = getOwner() instanceof LivingEntity owner
+                ? damageSources().mobProjectile(this, owner)
+                : damageSources().thrown(this, getOwner());
+        target.invulnerableTime = 0;   // 連射でも全弾が有効になるように
+        target.hurt(source, head ? DAMAGE * HEADSHOT : DAMAGE);
+    }
+
+    private void impact(BlockHitResult hit) {
+        ServerLevel level = (ServerLevel) level();
+        BlockState state = level.getBlockState(hit.getBlockPos());
+        Vec3 p = hit.getLocation();
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state),
+                p.x, p.y, p.z, 8, 0.05, 0.05, 0.05, 0.1);
+        level.playSound(null, p.x, p.y, p.z, state.getSoundType().getHitSound(),
+                SoundSource.BLOCKS, 1.0F, 1.2F);
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return false;
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        return distance < 256 * 256;
+    }
+
+    /** クライアントは自前で弾道を計算するので、位置の補正は無視する。 */
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps, boolean teleport) {
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+        return NetworkHooks.getEntitySpawningPacket(this);
+    }
+
+    // 標準のスポーンパケットは速度が ±3.9 に切り詰められるため、別に送る
+    @Override
+    public void writeSpawnData(FriendlyByteBuf buf) {
+        Vec3 v = getDeltaMovement();
+        buf.writeDouble(v.x);
+        buf.writeDouble(v.y);
+        buf.writeDouble(v.z);
+    }
+
+    @Override
+    public void readSpawnData(FriendlyByteBuf buf) {
+        setDeltaMovement(buf.readDouble(), buf.readDouble(), buf.readDouble());
+    }
+}
