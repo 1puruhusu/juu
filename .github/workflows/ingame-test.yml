@@ -1,0 +1,45 @@
+name: In-game test
+
+on:
+  push:
+    branches: [weapons-mod]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # 結果を ci-results ブランチに書くため
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.1.1'
+      - name: Install virtual display
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
+      - name: Run client test
+        run: |
+          cp ci/AutoTest.java src/main/java/com/puruhusu/juu/client/
+          mkdir -p run
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:6\ntutorialStep:none\n' > run/options.txt
+          timeout 20m xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --no-daemon > client.log 2>&1
+      - name: Publish results
+        if: always()
+        run: |
+          mkdir -p out
+          cp run/screenshots/*.png out/ 2>/dev/null || true
+          grep -E 'AUTOTEST|ERROR|Exception|Caused by|FAILED|error:|juu|^\s+at com\.puruhusu' client.log | head -400 > out/summary.log || true
+          tail -200 client.log > out/tail.log || true
+          cd out
+          git init -q -b ci-results
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git commit -qm "In-game test results for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" ci-results
