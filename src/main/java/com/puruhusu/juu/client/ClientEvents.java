@@ -126,7 +126,7 @@ public final class ClientEvents {
         float a = Mth.lerp(event.getPartialTick(), aimO, aim);
         int side = mc.player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
         float y = 0.52F - MODEL_TRANSLATE_Y / 16F - MODEL_SCALE * (MODEL_SIGHT_Y - 8F) / 16F;
-        event.getPoseStack().translate(-0.56F * side * a, y * a, 0F);
+        event.getPoseStack().translate(-0.56F * side * a, y * a, -0.3F * a);
     }
 
     @SubscribeEvent

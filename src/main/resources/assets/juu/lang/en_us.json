@@ -5,5 +5,8 @@
   "key.categories.juu": "Weapons",
   "key.juu.reload": "Reload",
   "key.juu.mode": "Fire Mode",
-  "entity.juu.bullet": "Bullet"
+  "entity.juu.bullet": "Bullet",
+  "hud.juu.reloading": "Reloading...",
+  "hud.juu.semi": "Semi",
+  "hud.juu.auto": "Auto"
 }

@@ -5,6 +5,7 @@ import com.puruhusu.juu.Juu;
 import com.puruhusu.juu.RifleItem;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -43,8 +44,8 @@ public final class ClientSetup {
             String reserve = mc.player.getAbilities().instabuild
                     ? "∞" : String.valueOf(RifleItem.reserve(mc.player));
             String text = RifleItem.ammo(stack) + " / " + reserve;
-            String mode = RifleItem.reloadTicks(stack) > 0 ? "装填中..."
-                    : RifleItem.isSemi(stack) ? "単発" : "連射";
+            String mode = I18n.get(RifleItem.reloadTicks(stack) > 0 ? "hud.juu.reloading"
+                    : RifleItem.isSemi(stack) ? "hud.juu.semi" : "hud.juu.auto");
             int color = RifleItem.ammo(stack) == 0 ? 0xFF5555 : 0xFFFFFF;
             graphics.drawString(mc.font, text, width - 12 - mc.font.width(text), height - 30, color);
             graphics.drawString(mc.font, mode, width - 12 - mc.font.width(mode), height - 18, 0xAAAAAA);

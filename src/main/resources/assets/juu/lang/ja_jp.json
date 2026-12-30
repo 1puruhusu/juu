@@ -5,5 +5,8 @@
   "key.categories.juu": "兵器",
   "key.juu.reload": "装填",
   "key.juu.mode": "射撃モード切替",
-  "entity.juu.bullet": "弾丸"
+  "entity.juu.bullet": "弾丸",
+  "hud.juu.reloading": "装填中...",
+  "hud.juu.semi": "単発",
+  "hud.juu.auto": "連射"
 }
