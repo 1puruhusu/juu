@@ -2,6 +2,8 @@ package com.puruhusu.juu;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTab;
@@ -24,6 +26,24 @@ public class Juu {
             DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MODID);
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+
+    private static final DeferredRegister<SoundEvent> SOUNDS =
+            DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, MODID);
+
+    public static final RegistryObject<SoundEvent> SHOT = sound("rifle_shot");
+    public static final RegistryObject<SoundEvent> DRY = sound("rifle_dry");
+    public static final RegistryObject<SoundEvent> MODE = sound("rifle_mode");
+    public static final RegistryObject<SoundEvent> MAG_OUT = sound("rifle_mag_out");
+    public static final RegistryObject<SoundEvent> MAG_IN = sound("rifle_mag_in");
+    public static final RegistryObject<SoundEvent> BOLT = sound("rifle_bolt");
+    public static final RegistryObject<SoundEvent> HIT = sound("hit");
+    public static final RegistryObject<SoundEvent> HEADSHOT = sound("headshot");
+    public static final RegistryObject<SoundEvent> KILL = sound("kill");
+
+    private static RegistryObject<SoundEvent> sound(String name) {
+        return SOUNDS.register(name,
+                () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(MODID, name)));
+    }
 
     public static final RegistryObject<Item> RIFLE =
             ITEMS.register("rifle", () -> new RifleItem(new Item.Properties().stacksTo(1)));
@@ -54,6 +74,7 @@ public class Juu {
         ITEMS.register(bus);
         ENTITIES.register(bus);
         TABS.register(bus);
+        SOUNDS.register(bus);
         Network.register();
     }
 }

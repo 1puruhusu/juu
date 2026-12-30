@@ -1,5 +1,6 @@
 package com.puruhusu.juu.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.puruhusu.juu.Juu;
 import com.puruhusu.juu.Network;
 import com.puruhusu.juu.RifleItem;
@@ -72,13 +73,19 @@ public final class ClientEvents {
                 pendingPitch += 1.3F * power;
                 pendingYaw += (player.getRandom().nextFloat() - 0.5F) * 0.9F * power;
                 cooldown = RifleItem.FIRE_INTERVAL;
+                Feedback.onShot(player, aiming);
             } else if (!triggerHeld) {
-                Network.CHANNEL.sendToServer(new Network.Action(true));  // 空なら自動で装填
+                if (!player.getAbilities().instabuild && RifleItem.reserve(player) == 0) {
+                    Feedback.play(Juu.DRY.get(), 1F);
+                } else {
+                    Network.CHANNEL.sendToServer(new Network.Action(true));  // 空なら自動で装填
+                }
             }
         }
         triggerHeld = trigger;
 
         applyRecoil(player);
+        Feedback.tick(player);
     }
 
     /** 跳ね上がりを滑らかに適用し、撃ち終わったら半分ほど戻す。 */
@@ -126,7 +133,9 @@ public final class ClientEvents {
         float a = Mth.lerp(event.getPartialTick(), aimO, aim);
         int side = mc.player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
         float y = 0.52F - MODEL_TRANSLATE_Y / 16F - MODEL_SCALE * (MODEL_SIGHT_Y - 8F) / 16F;
-        event.getPoseStack().translate(-0.56F * side * a, y * a, -0.3F * a);
+        PoseStack pose = event.getPoseStack();
+        pose.translate(-0.56F * side * a, y * a, -0.3F * a);
+        Feedback.animate(pose, event.getItemStack(), event.getPartialTick(), side, a);
     }
 
     @SubscribeEvent

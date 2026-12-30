@@ -768,5 +768,13 @@
         0.6
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "juu:flash": 1
+      },
+      "model": "juu:item/rifle_flash"
+    }
+  ]
 }

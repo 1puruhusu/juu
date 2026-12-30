@@ -8,5 +8,14 @@
   "entity.juu.bullet": "弾丸",
   "hud.juu.reloading": "装填中...",
   "hud.juu.semi": "単発",
-  "hud.juu.auto": "連射"
+  "hud.juu.auto": "連射",
+  "subtitles.juu.rifle_shot": "銃声",
+  "subtitles.juu.rifle_dry": "空撃ち",
+  "subtitles.juu.rifle_mode": "射撃モード切替",
+  "subtitles.juu.rifle_mag_out": "弾倉を外す",
+  "subtitles.juu.rifle_mag_in": "弾倉を入れる",
+  "subtitles.juu.rifle_bolt": "遊底を引く",
+  "subtitles.juu.hit": "命中",
+  "subtitles.juu.headshot": "頭部命中",
+  "subtitles.juu.kill": "撃破"
 }

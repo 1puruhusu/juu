@@ -1,0 +1,58 @@
+{
+  "rifle_shot": {
+    "subtitle": "subtitles.juu.rifle_shot",
+    "sounds": [
+      "juu:rifle_shot1",
+      "juu:rifle_shot2",
+      "juu:rifle_shot3"
+    ]
+  },
+  "rifle_dry": {
+    "subtitle": "subtitles.juu.rifle_dry",
+    "sounds": [
+      "juu:rifle_dry"
+    ]
+  },
+  "rifle_mode": {
+    "subtitle": "subtitles.juu.rifle_mode",
+    "sounds": [
+      "juu:rifle_mode"
+    ]
+  },
+  "rifle_mag_out": {
+    "subtitle": "subtitles.juu.rifle_mag_out",
+    "sounds": [
+      "juu:rifle_mag_out"
+    ]
+  },
+  "rifle_mag_in": {
+    "subtitle": "subtitles.juu.rifle_mag_in",
+    "sounds": [
+      "juu:rifle_mag_in"
+    ]
+  },
+  "rifle_bolt": {
+    "subtitle": "subtitles.juu.rifle_bolt",
+    "sounds": [
+      "juu:rifle_bolt"
+    ]
+  },
+  "hit": {
+    "subtitle": "subtitles.juu.hit",
+    "sounds": [
+      "juu:hit"
+    ]
+  },
+  "headshot": {
+    "subtitle": "subtitles.juu.headshot",
+    "sounds": [
+      "juu:headshot"
+    ]
+  },
+  "kill": {
+    "subtitle": "subtitles.juu.kill",
+    "sounds": [
+      "juu:kill"
+    ]
+  }
+}

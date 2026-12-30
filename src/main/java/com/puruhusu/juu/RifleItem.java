@@ -4,7 +4,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
@@ -87,11 +87,15 @@ public class RifleItem extends Item {
         bullet.launch(clampedPitch, yaw, spread);
         level.addFreshEntity(bullet);
 
-        level.playSound(null, player.getX(), player.getEyeY(), player.getZ(),
-                SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.8F,
-                1.8F + level.random.nextFloat() * 0.15F);
+        level.playSound(player, player.getX(), player.getEyeY(), player.getZ(),
+                Juu.SHOT.get(), SoundSource.PLAYERS, 6.0F, 0.96F + level.random.nextFloat() * 0.08F);
         Vec3 muzzle = player.getEyePosition().add(player.getViewVector(1F).scale(1.2)).add(0, -0.15, 0);
-        level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 2, 0.02, 0.02, 0.02, 0.01);
+        for (ServerPlayer other : level.players()) {
+            if (other != player) {
+                level.sendParticles(other, ParticleTypes.SMOKE, false,
+                        muzzle.x, muzzle.y, muzzle.z, 2, 0.02, 0.02, 0.02, 0.01);
+            }
+        }
     }
 
     public static void startReload(ServerPlayer player) {
@@ -100,19 +104,19 @@ public class RifleItem extends Item {
         if (reloadTicks(stack) > 0 || ammo(stack) >= MAGAZINE) return;
         if (!player.getAbilities().instabuild && reserve(player) == 0) return;
         stack.getOrCreateTag().putInt(RELOAD, RELOAD_TICKS);
-        click(player, 0.8F);
+        play(player, Juu.MAG_OUT.get());
     }
 
     public static void toggleMode(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
         if (!(stack.getItem() instanceof RifleItem)) return;
         stack.getOrCreateTag().putBoolean(SEMI, !isSemi(stack));
-        click(player, 1.6F);
+        play(player, Juu.MODE.get());
     }
 
-    private static void click(ServerPlayer player, float pitch) {
+    private static void play(ServerPlayer player, SoundEvent sound) {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.LEVER_CLICK, SoundSource.PLAYERS, 0.7F, pitch);
+                sound, SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
     @Override
@@ -125,6 +129,8 @@ public class RifleItem extends Item {
             return;
         }
         stack.getOrCreateTag().putInt(RELOAD, left - 1);
+        if (left == 18) play(player, Juu.MAG_IN.get());
+        if (left == 7) play(player, Juu.BOLT.get());
         if (left == 1) finishReload(stack, player);
     }
 
@@ -143,7 +149,6 @@ public class RifleItem extends Item {
             need = taken;
         }
         stack.getOrCreateTag().putInt(AMMO, ammo(stack) + need);
-        click(player, 1.2F);
     }
 
     /** NBT が変わるたびに持ち替えアニメーションが出るのを防ぐ。 */

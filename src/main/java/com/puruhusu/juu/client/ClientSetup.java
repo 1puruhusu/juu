@@ -5,7 +5,9 @@ import com.puruhusu.juu.Juu;
 import com.puruhusu.juu.RifleItem;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -13,6 +15,7 @@ import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(modid = Juu.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -21,6 +24,13 @@ public final class ClientSetup {
             "key.juu.reload", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.juu");
     public static final KeyMapping MODE = new KeyMapping(
             "key.juu.mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.juu");
+
+    @SubscribeEvent
+    public static void setup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> ItemProperties.register(Juu.RIFLE.get(),
+                new ResourceLocation(Juu.MODID, "flash"),
+                (stack, level, entity, seed) -> Feedback.showFlash(entity) ? 1F : 0F));
+    }
 
     @SubscribeEvent
     public static void keys(RegisterKeyMappingsEvent event) {
@@ -35,6 +45,8 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void overlays(RegisterGuiOverlaysEvent event) {
+        event.registerAboveAll("hitmarker", (gui, graphics, partialTick, width, height) ->
+                Feedback.drawHitMarker(graphics, width, height));
         event.registerAboveAll("ammo", (gui, graphics, partialTick, width, height) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.options.hideGui) return;

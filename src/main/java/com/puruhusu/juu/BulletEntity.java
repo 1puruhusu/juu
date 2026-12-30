@@ -6,6 +6,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -21,6 +22,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 import net.minecraftforge.network.NetworkHooks;
+import net.minecraftforge.network.PacketDistributor;
 
 /** 弾道を持つ弾丸。重力と空気抵抗を受ける。単位はブロック/tick。 */
 public class BulletEntity extends Projectile implements IEntityAdditionalSpawnData {
@@ -91,7 +93,12 @@ public class BulletEntity extends Projectile implements IEntityAdditionalSpawnDa
                 ? damageSources().mobProjectile(this, owner)
                 : damageSources().thrown(this, getOwner());
         target.invulnerableTime = 0;   // 連射でも全弾が有効になるように
-        target.hurt(source, head ? DAMAGE * HEADSHOT : DAMAGE);
+        if (target.hurt(source, head ? DAMAGE * HEADSHOT : DAMAGE)
+                && target instanceof LivingEntity living && getOwner() instanceof ServerPlayer shooter) {
+            int type = living.isDeadOrDying() ? Network.HitMark.KILL
+                    : head ? Network.HitMark.HEAD : Network.HitMark.BODY;
+            Network.CHANNEL.send(PacketDistributor.PLAYER.with(() -> shooter), new Network.HitMark(type));
+        }
     }
 
     private void impact(BlockHitResult hit) {

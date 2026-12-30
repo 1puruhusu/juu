@@ -61,18 +61,35 @@ public final class AutoTest {
                             + "Attributes:[{Name:\"generic.max_health\",Base:200}]}");
             mc.player.getInventory().selected = 0;
         }
-        if (t == 200) { report(mc, "start"); shot(mc, "1_hip.png"); }
+        if (t == 200) { report(mc, "start"); checkSounds(mc); shot(mc, "1_hip.png"); }
         if (t == 210) mc.options.keyUse.setDown(true);
         if (t == 240) shot(mc, "2_aim.png");
-        if (t == 250) mc.options.keyAttack.setDown(true);
-        if (t == 255) shot(mc, "3_fire.png");
-        if (t == 262) mc.options.keyAttack.setDown(false);
-        if (t == 290) { report(mc, "after_fire"); mc.options.keyUse.setDown(false); }
-        if (t == 300) KeyMapping.click(ClientSetup.RELOAD.getKey());
-        if (t == 320) shot(mc, "4_reload.png");
-        if (t == 360) { report(mc, "after_reload"); mc.setScreen(new InventoryScreen(mc.player)); }
-        if (t == 380) shot(mc, "5_inventory.png");
-        if (t == 420) { System.out.println("AUTOTEST done"); mc.stop(); }
+        if (t == 242) mc.options.keyUse.setDown(false);
+        if (t == 260) mc.options.keyAttack.setDown(true);
+        if (t == 262) shot(mc, "3_fire.png");
+        if (t == 266) shot(mc, "4_marker.png");
+        if (t == 272) mc.options.keyAttack.setDown(false);
+        if (t == 300) { report(mc, "after_auto"); KeyMapping.click(ClientSetup.MODE.getKey()); }
+        if (t == 310) { mc.player.setYRot(0F); mc.player.setXRot(-1.2F); mc.options.keyUse.setDown(true); }
+        if (t == 330) mc.options.keyAttack.setDown(true);
+        if (t == 345) { mc.options.keyAttack.setDown(false); report(mc, "after_semi_head"); }
+        if (t == 350) { mc.player.setXRot(0F); run(server, "data merge entity @e[type=husk,limit=1] {Health:1f}"); }
+        if (t == 360) mc.options.keyAttack.setDown(true);
+        if (t == 363) shot(mc, "5_kill.png");
+        if (t == 370) { mc.options.keyAttack.setDown(false); mc.options.keyUse.setDown(false); report(mc, "after_kill"); }
+        if (t == 380) KeyMapping.click(ClientSetup.RELOAD.getKey());
+        if (t == 400) shot(mc, "6_reload.png");
+        if (t == 440) { report(mc, "after_reload"); mc.setScreen(new InventoryScreen(mc.player)); }
+        if (t == 455) shot(mc, "7_inventory.png");
+        if (t == 480) { System.out.println("AUTOTEST done"); mc.stop(); }
+    }
+
+    private static void checkSounds(Minecraft mc) {
+        for (String n : new String[]{"rifle_shot", "rifle_dry", "rifle_mode", "rifle_mag_out", "rifle_mag_in",
+                "rifle_bolt", "hit", "headshot", "kill"}) {
+            var events = mc.getSoundManager().getSoundEvent(new net.minecraft.resources.ResourceLocation(Juu.MODID, n));
+            System.out.println("AUTOTEST sound " + n + " " + (events == null ? "MISSING" : "ok"));
+        }
     }
 
     private static void run(MinecraftServer server, String... commands) {
@@ -88,7 +105,9 @@ public final class AutoTest {
         float health = mc.level.getEntitiesOfClass(Husk.class, new AABB(mc.player.blockPosition()).inflate(32))
                 .stream().map(Husk::getHealth).findFirst().orElse(-1F);
         System.out.println("AUTOTEST " + label + " item=" + stack.getItem() + " ammo=" + RifleItem.ammo(stack)
-                + " reserve=" + RifleItem.reserve(mc.player) + " huskHealth=" + health);
+                + " reserve=" + RifleItem.reserve(mc.player) + " huskHealth=" + health
+                + " semi=" + RifleItem.isSemi(stack) + " shots=" + Feedback.shots
+                + " hits(body,head,kill)=" + java.util.Arrays.toString(Feedback.HITS));
     }
 
     private static void shot(Minecraft mc, String name) {

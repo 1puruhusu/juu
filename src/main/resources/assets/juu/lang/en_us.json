@@ -8,5 +8,14 @@
   "entity.juu.bullet": "Bullet",
   "hud.juu.reloading": "Reloading...",
   "hud.juu.semi": "Semi",
-  "hud.juu.auto": "Auto"
+  "hud.juu.auto": "Auto",
+  "subtitles.juu.rifle_shot": "Gunshot",
+  "subtitles.juu.rifle_dry": "Dry fire",
+  "subtitles.juu.rifle_mode": "Fire mode switched",
+  "subtitles.juu.rifle_mag_out": "Magazine removed",
+  "subtitles.juu.rifle_mag_in": "Magazine inserted",
+  "subtitles.juu.rifle_bolt": "Bolt racked",
+  "subtitles.juu.hit": "Hit",
+  "subtitles.juu.headshot": "Headshot",
+  "subtitles.juu.kill": "Kill"
 }

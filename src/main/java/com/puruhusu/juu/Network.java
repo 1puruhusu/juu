@@ -3,6 +3,8 @@ package com.puruhusu.juu;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
@@ -14,7 +16,7 @@ import java.util.function.Supplier;
 
 /** クライアントからサーバーへの操作通知。 */
 public final class Network {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Juu.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -40,7 +42,26 @@ public final class Network {
         }
     }
 
+    public record HitMark(int type) {
+        public static final int BODY = 0, HEAD = 1, KILL = 2;
+
+        static void encode(HitMark m, FriendlyByteBuf b) {
+            b.writeByte(m.type);
+        }
+
+        static HitMark decode(FriendlyByteBuf b) {
+            return new HitMark(b.readByte());
+        }
+    }
+
     static void register() {
+        CHANNEL.registerMessage(2, HitMark.class, HitMark::encode, HitMark::decode,
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                            () -> () -> com.puruhusu.juu.client.Feedback.onHit(m.type())));
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(0, Fire.class, Fire::encode, Fire::decode,
                 (m, ctx) -> handle(ctx, p -> RifleItem.tryFire(p, m.yaw(), m.pitch(), m.aiming())),
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
