@@ -99,6 +99,7 @@ public final class AutoTest {
         if (t == 551) shot(mc, "11_reload_a.png");
         if (t == 558) shot(mc, "12_reload_b.png");
         if (t == 564) shot(mc, "13_reload_c.png");
+        if (t == 567) shot(mc, "20_reload_c2.png");
         if (t == 578) shot(mc, "14_reload_d.png");
         // 3人称の横から（描画するモデルを回して撮る）
         if (t == 600) { mc.player.setXRot(0F); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
@@ -113,7 +114,16 @@ public final class AutoTest {
         if (t == 650) shot(mc, "17_third_run.png");
         if (t == 655) { mc.options.keyUp.setDown(false); sideView = false;
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); }
-        if (t == 670) { System.out.println("AUTOTEST done"); mc.stop(); }
+        // 後ろから連射して曳光を撮る
+        if (t == 662) { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            mc.player.setXRot(3F); KeyMapping.click(ClientSetup.MODE.getKey()); }
+        if (t == 672) { System.out.println("AUTOTEST tracer before=" + BulletRenderer.drawn);
+            mc.options.keyAttack.setDown(true); }
+        if (t >= 676 && t <= 680) shot(mc, "21_tracer_" + (t - 676) + ".png");
+        if (t == 682) { mc.options.keyAttack.setDown(false);
+            System.out.println("AUTOTEST tracer after=" + BulletRenderer.drawn); }
+        if (t == 690) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        if (t == 700) { System.out.println("AUTOTEST done"); mc.stop(); }
     }
 
     private static boolean sideView;

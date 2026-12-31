@@ -54,7 +54,7 @@ final class FirstPerson {
                     / RifleItem.RELOAD_TICKS, 0F, 1F);
             // 弾倉: 抜いて下へ → 新しいものを差す（差し込みの音と同じ p=0.55）
             float down = p < 0.32F ? ease(p, 0.12F, 0.32F) : 1F - ease(p, 0.38F, 0.55F);
-            Vector3f mag = new Vector3f(0F, -11F * down, -1.5F * down);
+            Vector3f mag = new Vector3f(-2F * down, -6.5F * down, -2F * down);
             // 遊底: p=0.82 で引いて戻す
             float pull = p < 0.82F ? ease(p, 0.74F, 0.82F) : 1F - ease(p, 0.82F, 0.9F);
 

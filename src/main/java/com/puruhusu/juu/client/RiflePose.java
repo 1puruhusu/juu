@@ -28,7 +28,7 @@ public final class RiflePose {
                 support.x = 4F * side;
                 support.z = -3F;
                 support.yScale = 1.35F;
-                support.xRot = -(float) Math.PI / 2F + pitch - 0.08F;
+                support.xRot = -(float) Math.PI / 2F + pitch - 0.15F;
                 support.yRot = model.head.yRot + 0.55F * side;
                 support.zRot = 0F;
             });

@@ -23,6 +23,9 @@ public class BulletRenderer extends EntityRenderer<BulletEntity> {
     private static final double BLEND = 30.0;   // この距離で弾道に合流する
     private static final float WIDTH = 0.02F;
 
+    /** 曳光を描いた回数。テストで参照する。 */
+    static int drawn;
+
     public BulletRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
@@ -55,6 +58,7 @@ public class BulletRenderer extends EntityRenderer<BulletEntity> {
         side = side.normalize().scale(WIDTH);
         Vec3 up = side.cross(dir).normalize().scale(WIDTH);
 
+        drawn++;
         VertexConsumer out = buffers.getBuffer(RenderType.lightning());
         Matrix4f m = pose.last().pose();
         ribbon(out, m, a, b, side);
