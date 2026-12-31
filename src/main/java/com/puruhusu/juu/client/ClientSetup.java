@@ -27,6 +27,8 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
+        // 描画が始まる前に姿勢を登録する（後から増やすと HumanoidModel の switch が配列外になって落ちる）
+        RiflePose.POSE.isTwoHanded();
         event.enqueueWork(() -> ItemProperties.register(Juu.RIFLE.get(),
                 new ResourceLocation(Juu.MODID, "flash"),
                 (stack, level, entity, seed) -> Feedback.showFlash(entity) ? 1F : 0F));
