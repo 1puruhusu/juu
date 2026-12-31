@@ -123,7 +123,14 @@ public final class AutoTest {
         if (t == 682) { mc.options.keyAttack.setDown(false);
             System.out.println("AUTOTEST tracer after=" + BulletRenderer.drawn); }
         if (t == 690) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
-        if (t == 700) { System.out.println("AUTOTEST done"); mc.stop(); }
+        // 歩きながら構えても銃が揺れないこと（時刻を変えて2枚撮る）
+        if (t == 695) { mc.player.setXRot(0F); mc.options.keyUse.setDown(true); mc.options.keyUp.setDown(true); }
+        if (t == 713) shot(mc, "22_walk_a.png");
+        if (t == 716) shot(mc, "23_walk_b.png");
+        if (t == 718) System.out.println("AUTOTEST walking bob=" + mc.player.bob
+                + " bobSetting=" + mc.options.bobView().get());
+        if (t == 720) { mc.options.keyUse.setDown(false); mc.options.keyUp.setDown(false); }
+        if (t == 730) { System.out.println("AUTOTEST done"); mc.stop(); }
     }
 
     private static boolean sideView;

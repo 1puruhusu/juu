@@ -47,8 +47,10 @@ public final class Feedback {
         if (marker > 4 && type < markerType) return;
         markerType = type;
         marker = type == Network.HitMark.KILL ? 10 : 6;
-        play(type == Network.HitMark.KILL ? Juu.KILL.get()
-                : type == Network.HitMark.HEAD ? Juu.HEADSHOT.get() : Juu.HIT.get(), 1F);
+        // 撃破は赤い印だけで知らせる（音は鳴らさない）
+        if (type != Network.HitMark.KILL) {
+            play(type == Network.HitMark.HEAD ? Juu.HEADSHOT.get() : Juu.HIT.get(), 1F);
+        }
     }
 
     static void tick(LocalPlayer player) {

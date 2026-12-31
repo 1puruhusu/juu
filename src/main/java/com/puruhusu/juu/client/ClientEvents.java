@@ -1,6 +1,7 @@
 package com.puruhusu.juu.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.puruhusu.juu.Juu;
 import com.puruhusu.juu.Network;
 import com.puruhusu.juu.RifleItem;
@@ -152,6 +153,7 @@ public final class ClientEvents {
         int side = mc.player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
         float y = 0.52F - MODEL_TRANSLATE_Y / 16F - MODEL_SCALE * (MODEL_SIGHT_Y - 8F) / 16F;
         PoseStack pose = event.getPoseStack();
+        steady(pose, mc.player, event.getPartialTick(), a);
         pose.translate(-0.56F * side * a, y * a, -0.3F * a);
         Feedback.animate(pose, event.getItemStack(), event.getPartialTick(), side, a);
         FirstPerson.render(event, side, a);
@@ -166,6 +168,31 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void afterPlayer(RenderPlayerEvent.Post event) {
         RiflePose.resetScale(event.getRenderer().getModel());
+    }
+
+    /** 振り向いたときに銃が遅れて付いてくる揺れ（標準の手の動き）を、構えている分だけ打ち消す。 */
+    private static void steady(PoseStack pose, LocalPlayer player, float partial, float a) {
+        float x = (player.getViewXRot(partial) - Mth.lerp(partial, player.xBobO, player.xBob)) * 0.1F;
+        float y = (player.getViewYRot(partial) - Mth.lerp(partial, player.yBobO, player.yBob)) * 0.1F;
+        pose.mulPose(Axis.YP.rotationDegrees(-y * a));
+        pose.mulPose(Axis.XP.rotationDegrees(-x * a));
+    }
+
+    private static boolean bobbingOff;
+
+    /** 構えている間は歩行の揺れを止める。設定はそのフレームの描画の間だけ変えて、すぐ戻す。 */
+    @SubscribeEvent
+    public static void onRenderTick(TickEvent.RenderTickEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (event.phase == TickEvent.Phase.START) {
+            if (aim > 0.5F && holdingRifle(mc.player) && mc.options.bobView().get()) {
+                mc.options.bobView().set(false);
+                bobbingOff = true;
+            }
+        } else if (bobbingOff) {
+            mc.options.bobView().set(true);
+            bobbingOff = false;
+        }
     }
 
     @SubscribeEvent
