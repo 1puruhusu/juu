@@ -106,6 +106,8 @@ public final class AutoTest {
         if (t == 620) shot(mc, "15_third_side.png");
         if (t == 622) mc.options.keyAttack.setDown(true);
         if (t == 625) shot(mc, "16_third_fire.png");
+        if (t == 626) shot(mc, "18_tracer_a.png");
+        if (t == 627) shot(mc, "19_tracer_b.png");
         if (t == 628) { mc.options.keyAttack.setDown(false); mc.options.keyUp.setDown(true); }
         if (t == 640) mc.player.setSprinting(true);
         if (t == 650) shot(mc, "17_third_run.png");

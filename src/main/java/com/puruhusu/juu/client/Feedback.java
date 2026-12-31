@@ -78,10 +78,13 @@ public final class Feedback {
         }
         // 銃のある位置を中心に回す
         float x = 0.56F * side, y = -0.52F, z = -0.72F;
-        pose.translate(x, y - 0.12F * reload - 0.08F * s, z + 0.07F * k * (1F - 0.5F * aim));
-        pose.mulPose(Axis.XP.rotationDegrees(3F * k * (1F - 0.7F * aim) + 14F * reload - 12F * s));
-        pose.mulPose(Axis.YP.rotationDegrees((20F * reload + 30F * s) * side));
-        pose.mulPose(Axis.ZP.rotationDegrees(30F * reload * side));
+        float hip = 1F - aim;   // 腰の位置では両手が見えるように少し持ち上げる
+        pose.translate(x - (0.08F * hip + 0.2F * reload) * side,
+                y + 0.12F * hip + 0.2F * reload - 0.08F * s,
+                z - 0.1F * hip - 0.08F * reload + 0.07F * k * (1F - 0.5F * aim));
+        pose.mulPose(Axis.XP.rotationDegrees(3F * k * (1F - 0.7F * aim) + 8F * reload - 12F * s));
+        pose.mulPose(Axis.YP.rotationDegrees((22F * reload + 30F * s) * side));
+        pose.mulPose(Axis.ZP.rotationDegrees(-22F * reload * side));
         pose.translate(-x, -y, -z);
     }
 
