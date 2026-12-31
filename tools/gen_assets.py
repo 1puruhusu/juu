@@ -79,20 +79,29 @@ for y in range(16):
             px[y, x] = (255, 250, 220, 255) if r < .4 else (255, 190, 70, 255) if r < .7 else (240, 120, 30, 255)
 png(A + 'textures/item/flash.png', px)
 
-# 閃光モデル = 小銃モデル + 銃口の板3枚
-base = json.load(open(A + 'models/item/rifle.json', encoding='utf-8'))
-base.pop('overrides', None)
-flash = json.loads(json.dumps(base))
-flash['textures']['flash'] = 'juu:item/flash'
+# モデル定義。本体のメッシュは tools/build_rifle.py が作る
+def write(n, m):
+    json.dump(m, open(A + f'models/item/{n}.json', 'w', encoding='utf-8'), indent=2)
+def hand(y, z=0, s=0.8): return {'translation': [0, y, z], 'scale': [s, s, s]}
+display = {'firstperson_righthand': hand(1), 'firstperson_lefthand': hand(1),
+           'thirdperson_righthand': hand(1, -1, 0.7), 'thirdperson_lefthand': hand(1, -1, 0.7),
+           'gui': {'rotation': [30, -90, 0], 'scale': [0.5, 0.5, 0.5]},
+           'ground': {'scale': [0.45, 0.45, 0.45]},
+           'fixed': {'rotation': [0, 90, 0], 'scale': [0.6, 0.6, 0.6]}}
+particle = {'particle': 'juu:item/rifle'}
+write('rifle_body', {'loader': 'forge:obj', 'model': 'juu:models/item/rifle.obj', 'flip_v': True,
+                     'automatic_culling': False, 'shade_quads': False, 'textures': particle, 'display': display})
+write('rifle', {'parent': 'juu:item/rifle_body',
+                'overrides': [{'predicate': {'juu:flash': 1}, 'model': 'juu:item/rifle_flash'}]})
 def plane(a, b, faces):
     return {'from': a, 'to': b, 'shade': False, 'forge_data': {'block_light': 15, 'sky_light': 15},
             'faces': {f: {'texture': '#flash', 'uv': [0, 0, 16, 16]} for f in faces}}
-flash['elements'] += [plane([6, 7, -9], [10, 11, -9], ['north', 'south']),
-                      plane([8, 7, -13], [8, 11, -8], ['east', 'west']),
-                      plane([6, 9, -13], [10, 9, -8], ['up', 'down'])]
-base['overrides'] = [{'predicate': {'juu:flash': 1}, 'model': 'juu:item/rifle_flash'}]
-for n, m in (('rifle', base), ('rifle_flash', flash)):
-    json.dump(m, open(A + f'models/item/{n}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+write('rifle_flash', {'loader': 'forge:composite', 'textures': particle, 'display': display, 'children': {
+    'gun': {'parent': 'juu:item/rifle_body'},
+    'flash': {'textures': {'flash': 'juu:item/flash'}, 'elements': [
+        plane([6, 7, -9], [10, 11, -9], ['north', 'south']),
+        plane([8, 7, -13], [8, 11, -8], ['east', 'west']),
+        plane([6, 9, -13], [10, 9, -8], ['up', 'down'])]}}})
 
 for lang, vals in (('ja_jp', ['銃声', '空撃ち', '射撃モード切替', '弾倉を外す', '弾倉を入れる', '遊底を引く', '命中', '頭部命中', '撃破']),
                    ('en_us', ['Gunshot', 'Dry fire', 'Fire mode switched', 'Magazine removed', 'Magazine inserted',
