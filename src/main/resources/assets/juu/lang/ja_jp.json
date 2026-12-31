@@ -17,5 +17,14 @@
   "subtitles.juu.rifle_bolt": "遊底を引く",
   "subtitles.juu.hit": "命中",
   "subtitles.juu.headshot": "頭部命中",
-  "subtitles.juu.kill": "撃破"
+  "subtitles.juu.kill": "撃破",
+  "item.juu.smg": "短機関銃",
+  "item.juu.sniper": "狙撃銃",
+  "item.juu.shotgun": "散弾銃",
+  "item.juu.pistol_round": "拳銃弾",
+  "item.juu.sniper_round": "狙撃銃弾",
+  "item.juu.shotgun_shell": "散弾",
+  "subtitles.juu.smg_shot": "銃声",
+  "subtitles.juu.sniper_shot": "銃声",
+  "subtitles.juu.shotgun_shot": "銃声"
 }

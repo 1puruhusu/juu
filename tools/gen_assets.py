@@ -58,8 +58,18 @@ save('hit', tone(1800, 0.06, 0.012) + noise(0.06, 2000, 7000, 0.008) * 0.3, 0.45
 save('headshot', tone(2600, 0.16, 0.04) + tone(3900, 0.16, 0.03) * 0.5, 0.5)
 save('kill', tone(900, 0.2, 0.05, 0, 0.25) + tone(1350, 0.18, 0.06, 0.07, 0.25), 0.5)
 
+# 追加の銃声。散弾銃は Nova の録音、短機関銃と狙撃銃は手持ちの録音を加工した仮の音
+for name, src, af in (
+        ('shotgun_shot', 'shotgun', 'bass=g=4'),
+        ('smg_shot', 'rifle_shot1', 'asetrate=44100*1.12,aresample=44100,atrim=0:0.6,afade=t=out:st=0.35:d=0.25'),
+        ('sniper_shot', 'shotgun', 'asetrate=44100*0.78,aresample=44100,bass=g=6,aecho=0.8:0.7:120|260:0.35|0.2,atrim=0:2.0,afade=t=out:st=1.4:d=0.6')):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'tools/recordings/{src}.wav', '-ac', '1', '-ar', '44100',
+                    '-af', af + ',alimiter=limit=0.95', '-c:a', 'libvorbis', '-q:a', '4', '-bitexact',
+                    A + f'sounds/{name}.ogg'], check=True)
+
 KEYS = ['rifle_shot', 'rifle_dry', 'rifle_mode', 'rifle_mag_out', 'rifle_mag_in', 'rifle_bolt',
-        'hit', 'headshot', 'kill']
+        'hit', 'headshot', 'kill',
+        'smg_shot', 'sniper_shot', 'shotgun_shot']
 json.dump({k: {'subtitle': 'subtitles.juu.' + k,
                'sounds': ['juu:' + k + s for s in (('1', '2') if k == 'rifle_shot' else ('',))]}
            for k in KEYS}, open(A + 'sounds.json', 'w'), indent=2)
@@ -94,27 +104,48 @@ particle = {'particle': 'juu:item/rifle'}
 def obj(model):
     return {'loader': 'forge:obj', 'model': f'juu:models/item/{model}.obj', 'flip_v': True,
             'automatic_culling': False, 'shade_quads': False, 'textures': particle, 'display': display}
-for name, model in (('rifle_body', 'rifle'), ('rifle_mag', 'rifle_mag'), ('rifle_bolt', 'rifle_bolt'),
-                    ('rifle_bolt_back', 'rifle_bolt_back')):
-    write(name, obj(model))
-def parts(*names): return {n: {'parent': 'juu:item/' + n} for n in names}
-write('rifle', {'loader': 'forge:composite', 'textures': particle, 'display': display,
-                'children': parts('rifle_body', 'rifle_mag', 'rifle_bolt'),
-                'overrides': [{'predicate': {'juu:flash': 1}, 'model': 'juu:item/rifle_flash'},
-                              {'predicate': {'juu:bare': 1}, 'model': 'juu:item/rifle_body'}]})
 def plane(a, b, faces):
     return {'from': a, 'to': b, 'shade': False, 'forge_data': {'block_light': 15, 'sky_light': 15},
             'faces': {f: {'texture': '#flash', 'uv': [0, 0, 16, 16]} for f in faces}}
-write('rifle_flash', {'loader': 'forge:composite', 'textures': particle, 'display': display, 'children': {
-    **parts('rifle_body', 'rifle_mag', 'rifle_bolt_back'),
-    'flash': {'textures': {'flash': 'juu:item/flash'}, 'elements': [
-        plane([6, 7, -9], [10, 11, -9], ['north', 'south']),
-        plane([8, 7, -13], [8, 11, -8], ['east', 'west']),
-        plane([6, 9, -13], [10, 9, -8], ['up', 'down'])]}}})
+def parts(*names): return {n: {'parent': 'juu:item/' + n} for n in names}
+# 銃ごとの (銃口の z, アイコンの倍率, 射撃の瞬間に送り機構が下がるか)
+for gun, (muzzle, icon, recoils) in {'rifle': (-8.2, .5, True), 'smg': (-3.2, .6, True),
+                                     'sniper': (-14.2, .38, False), 'shotgun': (-9.6, .46, False)}.items():
+    d = dict(display, gui={'rotation': [30, -90, 0], 'scale': [icon] * 3})
+    part = {'particle': f'juu:item/{gun}'}
+    names = [(f'{gun}_body', gun), (f'{gun}_mag', f'{gun}_mag'), (f'{gun}_bolt', f'{gun}_bolt')]
+    if recoils: names.append((f'{gun}_bolt_back', f'{gun}_bolt_back'))
+    for name, model in names:
+        write(name, dict(obj(model), textures=part, display=d))
+    write(gun, {'loader': 'forge:composite', 'textures': part, 'display': d,
+                'children': parts(f'{gun}_body', f'{gun}_mag', f'{gun}_bolt'),
+                'overrides': [{'predicate': {'juu:flash': 1}, 'model': f'juu:item/{gun}_flash'},
+                              {'predicate': {'juu:bare': 1}, 'model': f'juu:item/{gun}_body'}]})
+    z = muzzle - .8
+    write(f'{gun}_flash', {'loader': 'forge:composite', 'textures': part, 'display': d, 'children': {
+        **parts(f'{gun}_body', f'{gun}_mag', f'{gun}_bolt_back' if recoils else f'{gun}_bolt'),
+        'flash': {'textures': {'flash': 'juu:item/flash'}, 'elements': [
+            plane([6, 7, z], [10, 11, z], ['north', 'south']),
+            plane([8, 7, z - 4], [8, 11, z + 1], ['east', 'west']),
+            plane([6, 9, z - 4], [10, 9, z + 1], ['up', 'down'])]}}})
 
-for lang, vals in (('ja_jp', ['銃声', '空撃ち', '射撃モード切替', '弾倉を外す', '弾倉を入れる', '遊底を引く', '命中', '頭部命中', '撃破']),
+# 弾のアイコン（真鍮の薬莢。散弾は赤い筒）
+for name, top, body, width, height in (('rifle_round', (190, 120, 70), (212, 170, 80), 4, 10),
+                                       ('pistol_round', (170, 170, 175), (212, 170, 80), 4, 6),
+                                       ('sniper_round', (190, 120, 70), (200, 158, 70), 4, 13),
+                                       ('shotgun_shell', (170, 45, 35), (170, 45, 35), 6, 10)):
+    px = np.zeros((16, 16, 4), np.uint8)
+    x0, y0 = 8 - width // 2, 8 - height // 2
+    px[y0:y0 + height, x0:x0 + width] = (*body, 255)
+    px[y0:y0 + height // 3, x0:x0 + width] = (*top, 255)
+    px[y0 + height - 2:y0 + height, x0:x0 + width] = (212, 170, 80, 255)
+    px[y0:y0 + height, x0 + width - 1, :3] //= 2
+    png(A + f'textures/item/{name}.png', px)
+    write(name, {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'juu:item/{name}'}})
+
+for lang, vals in (('ja_jp', ['銃声', '空撃ち', '射撃モード切替', '弾倉を外す', '弾倉を入れる', '遊底を引く', '命中', '頭部命中', '撃破', '銃声', '銃声', '銃声']),
                    ('en_us', ['Gunshot', 'Dry fire', 'Fire mode switched', 'Magazine removed', 'Magazine inserted',
-                              'Bolt racked', 'Hit', 'Headshot', 'Kill'])):
+                              'Bolt racked', 'Hit', 'Headshot', 'Kill', 'Gunshot', 'Gunshot', 'Gunshot'])):
     p = A + f'lang/{lang}.json'
     d = json.load(open(p, encoding='utf-8'))
     d.update({'subtitles.juu.' + k: v for k, v in zip(KEYS, vals)})

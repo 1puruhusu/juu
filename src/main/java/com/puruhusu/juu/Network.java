@@ -63,12 +63,12 @@ public final class Network {
                 },
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(0, Fire.class, Fire::encode, Fire::decode,
-                (m, ctx) -> handle(ctx, p -> RifleItem.tryFire(p, m.yaw(), m.pitch(), m.aiming())),
+                (m, ctx) -> handle(ctx, p -> GunItem.tryFire(p, m.yaw(), m.pitch(), m.aiming())),
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(1, Action.class, Action::encode, Action::decode,
                 (m, ctx) -> handle(ctx, p -> {
-                    if (m.reload()) RifleItem.startReload(p);
-                    else RifleItem.toggleMode(p);
+                    if (m.reload()) GunItem.startReload(p);
+                    else GunItem.toggleMode(p);
                 }),
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }

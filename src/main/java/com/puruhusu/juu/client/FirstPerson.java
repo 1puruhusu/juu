@@ -2,8 +2,9 @@ package com.puruhusu.juu.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.puruhusu.juu.GunType;
 import com.puruhusu.juu.Juu;
-import com.puruhusu.juu.RifleItem;
+import com.puruhusu.juu.GunItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -24,18 +25,34 @@ import org.joml.Vector3f;
 
 /** 一人称の両腕と、装填中の弾倉・遊底の動き。座標はモデルの px（x右 y上 z後ろ）。 */
 final class FirstPerson {
-    static final ResourceLocation MAG = new ResourceLocation(Juu.MODID, "item/rifle_mag");
-    static final ResourceLocation BOLT = new ResourceLocation(Juu.MODID, "item/rifle_bolt");
-
     private static final Vector3f GRIP = new Vector3f(8.2F, 5.4F, 14.4F);
-    private static final Vector3f GUARD = new Vector3f(7.6F, 7.9F, 1.2F);
-    private static final Vector3f MAG_HOLD = new Vector3f(7.4F, 3.2F, 7.4F);
-    private static final Vector3f HANDLE = new Vector3f(9.0F, 10.0F, 10.6F);
 
-    /** 装填中の一人称では、弾倉と遊底を外したモデルにして、別に描く。 */
+    /** 銃ごとの手の位置と、送り機構を引く量。 */
+    private record Hold(Vector3f guard, Vector3f magHold, Vector3f handle, float travel) {
+    }
+
+    private static Hold hold(GunType type) {
+        return switch (type) {
+            case RIFLE -> new Hold(new Vector3f(7.6F, 7.9F, 1.2F), new Vector3f(7.4F, 3.2F, 7.4F),
+                    new Vector3f(9.0F, 10.0F, 10.6F), 1.6F);
+            case SMG -> new Hold(new Vector3f(7.6F, 7.9F, 2.6F), new Vector3f(7.4F, 3.4F, 7.6F),
+                    new Vector3f(6.8F, 10.4F, 4.0F), 1.4F);
+            case SNIPER -> new Hold(new Vector3f(7.6F, 7.6F, 2.0F), new Vector3f(7.4F, 5.6F, 9.4F),
+                    new Vector3f(9.8F, 9.0F, 13.0F), 2.6F);
+            case SHOTGUN -> new Hold(new Vector3f(7.6F, 7.0F, 0.4F), new Vector3f(7.6F, 6.6F, 9.0F),
+                    new Vector3f(7.6F, 7.0F, 0.4F), 3.0F);
+        };
+    }
+
+    static ResourceLocation part(GunType type, String name) {
+        return new ResourceLocation(Juu.MODID, "item/" + type.id + "_" + name);
+    }
+
+    /** 装填中や次弾を送る間の一人称では、弾倉と送り機構を外したモデルにして、別に描く。 */
     static boolean detached(ItemStack stack, LivingEntity entity) {
         Minecraft mc = Minecraft.getInstance();
-        return Feedback.drawingHand && entity != null && entity == mc.player && RifleItem.reloadTicks(stack) > 0;
+        return Feedback.drawingHand && entity != null && entity == mc.player
+                && (GunItem.reloadTicks(stack) > 0 || Feedback.pull(mc.getFrameTime()) >= 0F);
     }
 
     static void render(RenderHandEvent event, int side, float aim) {
@@ -46,33 +63,47 @@ final class FirstPerson {
         MultiBufferSource buffers = event.getMultiBufferSource();
         int light = event.getPackedLight();
         float equip = event.getEquipProgress();
+        GunType type = ClientEvents.held();
+        Hold hold = hold(type);
 
-        Vector3f left = new Vector3f(GUARD);
-        int ticks = RifleItem.reloadTicks(stack);
+        Vector3f left = new Vector3f(hold.guard);
+        Vector3f right = new Vector3f(GRIP);
+        Vector3f mag = new Vector3f();
+        float pull = 0F;
+        int ticks = GunItem.reloadTicks(stack);
+        float cycle = Feedback.pull(Minecraft.getInstance().getFrameTime());
         if (ticks > 0) {
-            float p = Mth.clamp((RifleItem.RELOAD_TICKS - ticks + event.getPartialTick())
-                    / RifleItem.RELOAD_TICKS, 0F, 1F);
-            // 弾倉: 抜いて下へ → 新しいものを差す（差し込みの音と同じ p=0.55）
-            float down = p < 0.32F ? ease(p, 0.12F, 0.32F) : 1F - ease(p, 0.38F, 0.55F);
-            Vector3f mag = new Vector3f(-2F * down, -6.5F * down, -2F * down);
-            // 遊底: p=0.82 で引いて戻す
-            float pull = p < 0.82F ? ease(p, 0.74F, 0.82F) : 1F - ease(p, 0.82F, 0.9F);
-
-            Vector3f magHand = new Vector3f(MAG_HOLD).add(mag);
-            Vector3f handle = new Vector3f(HANDLE).add(0F, 0F, 1.6F * pull);
-            if (p < 0.6F) left.lerp(magHand, ease(p, 0F, 0.12F));
-            else if (p < 0.88F) left.set(magHand).lerp(handle, ease(p, 0.6F, 0.74F));
-            else left.set(handle).lerp(GUARD, ease(p, 0.88F, 1F));
-
-            part(pose, buffers, light, stack, side, equip, MAG, mag);
-            part(pose, buffers, light, stack, side, equip, BOLT, new Vector3f(0F, 0F, 1.6F * pull));
+            float p = Mth.clamp((type.reloadTicks - ticks + event.getPartialTick()) / type.reloadTicks, 0F, 1F);
+            if (type.shellByShell) {
+                // 一発ずつ: 左手が下の装填口へ弾を押し込む
+                float push = ease(p, 0F, 0.6F) * (1F - ease(p, 0.75F, 1F));
+                left.set(hold.magHold).add(0F, -3F * (1F - push), 0F);
+            } else {
+                // 弾倉: 抜いて下へ → 新しいものを差す → 送り機構を引く
+                float down = p < 0.32F ? ease(p, 0.12F, 0.32F) : 1F - ease(p, 0.38F, 0.55F);
+                mag.set(-2F * down, -6.5F * down, -2F * down);
+                pull = p < 0.82F ? ease(p, 0.74F, 0.82F) : 1F - ease(p, 0.82F, 0.9F);
+                Vector3f magHand = new Vector3f(hold.magHold).add(mag);
+                Vector3f handle = new Vector3f(hold.handle).add(0F, 0F, hold.travel * pull);
+                if (p < 0.6F) left.lerp(magHand, ease(p, 0F, 0.12F));
+                else if (p < 0.88F) left.set(magHand).lerp(handle, ease(p, 0.6F, 0.74F));
+                else left.set(handle).lerp(hold.guard, ease(p, 0.88F, 1F));
+            }
+        } else if (cycle >= 0F) {
+            pull = cycle;
+            if (type == GunType.SHOTGUN) left.add(0F, 0F, hold.travel * pull);   // 左手が前後に動かす
+            else right.lerp(new Vector3f(hold.handle).add(0F, 0F, hold.travel * pull), Math.min(1F, pull * 3F));
+        }
+        if (ticks > 0 || cycle >= 0F) {
+            drawPart(pose, buffers, light, stack, side, equip, part(type, "mag"), mag);
+            drawPart(pose, buffers, light, stack, side, equip, part(type, "bolt"), new Vector3f(0F, 0F, hold.travel * pull));
         }
 
         // 照準中は腕が視界を塞がないように、手と肘を下げる
-        Vector3f grip = new Vector3f(GRIP).add(0F, -1.5F * aim, 0F);
+        right.add(0F, -1.5F * aim, 0F);
         left.add(0F, -3.5F * aim, 0F);
         arm(pose, buffers, light, player, side, true,
-                view(grip, side, equip), view(new Vector3f(8F + 9F * side, -4F - 12F * aim, 27F), side, equip));
+                view(right, side, equip), view(new Vector3f(8F + 9F * side, -4F - 12F * aim, 27F), side, equip));
         arm(pose, buffers, light, player, side, false,
                 view(left, side, equip), view(new Vector3f(8F - 13F * side, -3F - 16F * aim, 15F), side, equip));
     }
@@ -89,7 +120,7 @@ final class FirstPerson {
                 -0.72F + 0.8F * (px.z / 16F - 0.5F));
     }
 
-    private static void part(PoseStack pose, MultiBufferSource buffers, int light, ItemStack stack,
+    private static void drawPart(PoseStack pose, MultiBufferSource buffers, int light, ItemStack stack,
                              int side, float equip, ResourceLocation model, Vector3f offset) {
         Minecraft mc = Minecraft.getInstance();
         pose.pushPose();

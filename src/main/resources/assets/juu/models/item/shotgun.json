@@ -1,0 +1,112 @@
+{
+  "loader": "forge:composite",
+  "textures": {
+    "particle": "juu:item/shotgun"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "firstperson_lefthand": {
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "thirdperson_righthand": {
+      "translation": [
+        0,
+        1,
+        -1
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_lefthand": {
+      "translation": [
+        0,
+        1,
+        -1
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        -90,
+        0
+      ],
+      "scale": [
+        0.46,
+        0.46,
+        0.46
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  },
+  "children": {
+    "shotgun_body": {
+      "parent": "juu:item/shotgun_body"
+    },
+    "shotgun_mag": {
+      "parent": "juu:item/shotgun_mag"
+    },
+    "shotgun_bolt": {
+      "parent": "juu:item/shotgun_bolt"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "juu:flash": 1
+      },
+      "model": "juu:item/shotgun_flash"
+    },
+    {
+      "predicate": {
+        "juu:bare": 1
+      },
+      "model": "juu:item/shotgun_body"
+    }
+  ]
+}

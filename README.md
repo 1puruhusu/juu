@@ -23,6 +23,11 @@ Minecraft 1.20.1 / Forge 47.4.28。地形MODとは独立して動き、後で統
 ## 小銃モデル
 `tools/build_rifle.py` が Blender(`pip install bpy`)でメッシュを作り、角の擦れと影をテクスチャに焼き込みます。
 
+## 銃の一覧
+
+小銃・短機関銃（連射が速い）・狙撃銃（右クリックでスコープ）・散弾銃（8粒、一発ずつ装填、撃つと途中で中断）。
+性能は `GunType.java`。銃声のうち短機関銃と狙撃銃は、手持ちの録音を加工した仮の音です。
+
 ## ビルド
 GitHub に push すると Actions がビルドし、Artifacts の `mod-jar` に jar が出ます。
 手元では JDK 17 と Gradle 8.1.1 で `gradle build`。

@@ -53,5 +53,23 @@
     "sounds": [
       "juu:kill"
     ]
+  },
+  "smg_shot": {
+    "subtitle": "subtitles.juu.smg_shot",
+    "sounds": [
+      "juu:smg_shot"
+    ]
+  },
+  "sniper_shot": {
+    "subtitle": "subtitles.juu.sniper_shot",
+    "sounds": [
+      "juu:sniper_shot"
+    ]
+  },
+  "shotgun_shot": {
+    "subtitle": "subtitles.juu.shotgun_shot",
+    "sounds": [
+      "juu:shotgun_shot"
+    ]
   }
 }

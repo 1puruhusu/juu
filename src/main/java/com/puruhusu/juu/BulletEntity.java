@@ -30,13 +30,14 @@ public class BulletEntity extends Projectile implements IEntityAdditionalSpawnDa
     public static final double GRAVITY = 0.0245;  // 9.8 m/s^2
     public static final double DRAG = 0.99;
     private static final int LIFETIME = 40;
-    private static final float DAMAGE = 6.0F;
     private static final float HEADSHOT = 1.8F;
 
     /** クライアントの曳光表示用。 */
     public Vec3 spawnPos;
     public int ownerId = -1;
     public double tracerLimit = -1;
+    private float baseDamage = 6.0F;
+    private boolean falloff;
 
     public BulletEntity(EntityType<? extends BulletEntity> type, Level level) {
         super(type, level);
@@ -47,6 +48,11 @@ public class BulletEntity extends Projectile implements IEntityAdditionalSpawnDa
         this(Juu.BULLET.get(), level);
         setOwner(owner);
         setPos(owner.getX(), owner.getEyeY() - 0.1, owner.getZ());
+    }
+
+    public void setType(GunType type) {
+        baseDamage = type.damage;
+        falloff = type.pellets > 1;   // 散弾は遠いほど弱くなる
     }
 
     public void launch(float pitch, float yaw, float spreadDegrees) {
@@ -98,8 +104,9 @@ public class BulletEntity extends Projectile implements IEntityAdditionalSpawnDa
         DamageSource source = getOwner() instanceof LivingEntity owner
                 ? damageSources().mobProjectile(this, owner)
                 : damageSources().thrown(this, getOwner());
+        float amount = falloff ? baseDamage * (1F - Math.min(0.6F, tickCount * 0.3F)) : baseDamage;
         target.invulnerableTime = 0;   // 連射でも全弾が有効になるように
-        if (target.hurt(source, head ? DAMAGE * HEADSHOT : DAMAGE)
+        if (target.hurt(source, head ? amount * HEADSHOT : amount)
                 && target instanceof LivingEntity living && getOwner() instanceof ServerPlayer shooter) {
             int type = living.isDeadOrDying() ? Network.HitMark.KILL
                     : head ? Network.HitMark.HEAD : Network.HitMark.BODY;

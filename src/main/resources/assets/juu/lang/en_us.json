@@ -17,5 +17,14 @@
   "subtitles.juu.rifle_bolt": "Bolt racked",
   "subtitles.juu.hit": "Hit",
   "subtitles.juu.headshot": "Headshot",
-  "subtitles.juu.kill": "Kill"
+  "subtitles.juu.kill": "Kill",
+  "item.juu.smg": "Submachine Gun",
+  "item.juu.sniper": "Sniper Rifle",
+  "item.juu.shotgun": "Shotgun",
+  "item.juu.pistol_round": "Pistol Round",
+  "item.juu.sniper_round": "Sniper Round",
+  "item.juu.shotgun_shell": "Shotgun Shell",
+  "subtitles.juu.smg_shot": "Gunshot",
+  "subtitles.juu.sniper_shot": "Gunshot",
+  "subtitles.juu.shotgun_shot": "Gunshot"
 }

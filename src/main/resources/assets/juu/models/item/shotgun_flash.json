@@ -1,0 +1,216 @@
+{
+  "loader": "forge:composite",
+  "textures": {
+    "particle": "juu:item/shotgun"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "firstperson_lefthand": {
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "thirdperson_righthand": {
+      "translation": [
+        0,
+        1,
+        -1
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_lefthand": {
+      "translation": [
+        0,
+        1,
+        -1
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        -90,
+        0
+      ],
+      "scale": [
+        0.46,
+        0.46,
+        0.46
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  },
+  "children": {
+    "shotgun_body": {
+      "parent": "juu:item/shotgun_body"
+    },
+    "shotgun_mag": {
+      "parent": "juu:item/shotgun_mag"
+    },
+    "shotgun_bolt": {
+      "parent": "juu:item/shotgun_bolt"
+    },
+    "flash": {
+      "textures": {
+        "flash": "juu:item/flash"
+      },
+      "elements": [
+        {
+          "from": [
+            6,
+            7,
+            -10.4
+          ],
+          "to": [
+            10,
+            11,
+            -10.4
+          ],
+          "shade": false,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          },
+          "faces": {
+            "north": {
+              "texture": "#flash",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "texture": "#flash",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            8,
+            7,
+            -14.4
+          ],
+          "to": [
+            8,
+            11,
+            -9.4
+          ],
+          "shade": false,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          },
+          "faces": {
+            "east": {
+              "texture": "#flash",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "west": {
+              "texture": "#flash",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            6,
+            9,
+            -14.4
+          ],
+          "to": [
+            10,
+            9,
+            -9.4
+          ],
+          "shade": false,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          },
+          "faces": {
+            "up": {
+              "texture": "#flash",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "down": {
+              "texture": "#flash",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

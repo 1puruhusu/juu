@@ -1,7 +1,7 @@
 package com.puruhusu.juu.client;
 
 import com.puruhusu.juu.Juu;
-import com.puruhusu.juu.RifleItem;
+import com.puruhusu.juu.GunItem;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -139,7 +139,34 @@ public final class AutoTest {
         if (t == 770) { mc.options.keyUse.setDown(true); mc.options.keyUp.setDown(true); }
         if (t == 790) System.out.println("AUTOTEST camera aimwalk " + CameraMotion.state());
         if (t == 792) { mc.options.keyUse.setDown(false); mc.options.keyUp.setDown(false); }
-        if (t == 800) { System.out.println("AUTOTEST done"); mc.stop(); }
+        // 追加した銃: 腰 → 構え → 射撃 → 送り動作 → 装填
+        String[] guns = {"smg", "sniper", "shotgun"};
+        String[] rounds = {"pistol_round", "sniper_round", "shotgun_shell"};
+        if (t >= 800 && t < 800 + 200 * guns.length) {
+            int i = (t - 800) / 200, u = (t - 800) % 200;
+            String g = guns[i];
+            if (u == 0) { mc.player.setYRot(0F); mc.player.setXRot(0F);
+                run(server, "kill @e[type=husk]", "clear @p",
+                        "item replace entity @p hotbar.0 with juu:" + g + "{Ammo:4}",
+                        "give @p juu:" + rounds[i] + " 20",
+                        "execute at @p run summon minecraft:husk ~ ~ ~8 {NoAI:1b,Health:500f,"
+                                + "Attributes:[{Name:\"generic.max_health\",Base:500}]}"); }
+            if (u == 40) { report(mc, g + " start"); shot(mc, g + "_1_hip.png"); }
+            if (u == 45) mc.options.keyUse.setDown(true);
+            if (u == 70) shot(mc, g + "_2_aim.png");
+            if (u == 72) mc.options.keyAttack.setDown(true);
+            if (u == 73) mc.options.keyAttack.setDown(false);
+            if (u == 74) shot(mc, g + "_3_fire.png");
+            if (u == 82) report(mc, g + " one_shot");
+            if (u == 100) mc.options.keyUse.setDown(false);
+            if (u == 110) mc.options.keyAttack.setDown(true);
+            if (u == 111) mc.options.keyAttack.setDown(false);
+            if (u == 122) shot(mc, g + "_4_cycle.png");
+            if (u == 145) { report(mc, g + " two_shots"); KeyMapping.click(ClientSetup.RELOAD.getKey()); }
+            if (u == 153) shot(mc, g + "_5_reload.png");
+            if (u == 199) report(mc, g + " reloaded");
+        }
+        if (t == 800 + 200 * guns.length) { System.out.println("AUTOTEST done"); mc.stop(); }
     }
 
     private static boolean sideView;
@@ -158,7 +185,8 @@ public final class AutoTest {
 
     private static void checkSounds(Minecraft mc) {
         for (String n : new String[]{"rifle_shot", "rifle_dry", "rifle_mode", "rifle_mag_out", "rifle_mag_in",
-                "rifle_bolt", "hit", "headshot", "kill"}) {
+                "rifle_bolt", "hit", "headshot", "kill",
+                "smg_shot", "sniper_shot", "shotgun_shot"}) {
             var events = mc.getSoundManager().getSoundEvent(new net.minecraft.resources.ResourceLocation(Juu.MODID, n));
             System.out.println("AUTOTEST sound " + n + " " + (events == null ? "MISSING" : "ok"));
         }
@@ -176,9 +204,9 @@ public final class AutoTest {
         ItemStack stack = mc.player.getMainHandItem();
         float health = mc.level.getEntitiesOfClass(Husk.class, new AABB(mc.player.blockPosition()).inflate(32))
                 .stream().map(Husk::getHealth).findFirst().orElse(-1F);
-        System.out.println("AUTOTEST " + label + " item=" + stack.getItem() + " ammo=" + RifleItem.ammo(stack)
-                + " reserve=" + RifleItem.reserve(mc.player) + " huskHealth=" + health
-                + " semi=" + RifleItem.isSemi(stack) + " shots=" + Feedback.shots
+        System.out.println("AUTOTEST " + label + " item=" + stack.getItem() + " ammo=" + GunItem.ammo(stack)
+                + " reserve=" + GunItem.reserve(mc.player) + " huskHealth=" + health
+                + " semi=" + GunItem.isSemi(stack) + " shots=" + Feedback.shots
                 + " hits(body,head,kill)=" + java.util.Arrays.toString(Feedback.HITS));
     }
 

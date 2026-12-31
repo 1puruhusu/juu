@@ -2,9 +2,10 @@ package com.puruhusu.juu.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.puruhusu.juu.GunType;
 import com.puruhusu.juu.Juu;
 import com.puruhusu.juu.Network;
-import com.puruhusu.juu.RifleItem;
+import com.puruhusu.juu.GunItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
@@ -18,6 +19,9 @@ import net.minecraft.world.item.ItemStack;
 /** 撃った瞬間の反応（音・閃光・煙・銃の動き）と、命中表示。 */
 public final class Feedback {
     private static int flash, kick, kickO, marker, markerType;
+    /** 手動で次の弾を送る動きの残り tick。 */
+    private static int cycle;
+    private static GunType cycleType;
     private static float sprint, sprintO;
     /** 命中通知を受けた回数（胴・頭・撃破）。テストでも参照する。 */
     static final int[] HITS = new int[3];
@@ -37,7 +41,10 @@ public final class Feedback {
         shots++;
         flash = 1;
         kick = 3;
-        play(Juu.SHOT.get(), 0.96F + player.getRandom().nextFloat() * 0.08F);
+        GunType type = ClientEvents.held();
+        cycleType = type;
+        cycle = type.manualAction() ? type.interval : 0;
+        play(Juu.shot(type), 0.96F + player.getRandom().nextFloat() * 0.08F);
     }
 
     public static void onHit(int type) {
@@ -54,12 +61,34 @@ public final class Feedback {
     }
 
     static void tick(LocalPlayer player) {
+        if (cycle > 0 && ClientEvents.held() != cycleType) cycle = 0;
+        if (cycle > 0 && cycle-- == cycleType.interval * 3 / 5) play(Juu.BOLT.get(), cycleType == GunType.SHOTGUN ? 0.8F : 1F);
         if (flash > 0) flash--;
         kickO = kick;
         if (kick > 0) kick--;
         if (marker > 0) marker--;
         sprintO = sprint;
         sprint = Mth.clamp(sprint + (player.isSprinting() ? 0.25F : -0.25F), 0F, 1F);
+    }
+
+    /** 次の弾を送る動き: 0=前、1=引き切り。動いていなければ -1。 */
+    static float pull(float partial) {
+        if (cycle <= 0) return -1F;
+        float p = 1F - Mth.clamp((cycle - partial) / cycleType.interval, 0F, 1F);
+        float x = p < 0.55F ? (p - 0.25F) / 0.25F : (0.85F - p) / 0.25F;
+        return Mth.clamp(x, 0F, 1F);
+    }
+
+    static void drawScope(GuiGraphics g, int width, int height) {
+        int cx = width / 2, cy = height / 2, r = height * 9 / 20;
+        for (int y = 0; y < height; y++) {
+            int dy = y - cy;
+            int half = Math.abs(dy) < r ? (int) Math.sqrt(r * r - dy * dy) : 0;
+            g.fill(0, y, cx - half, y + 1, 0xFF000000);
+            g.fill(cx + half, y, width, y + 1, 0xFF000000);
+        }
+        g.fill(cx - r, cy, cx + r, cy + 1, 0xFF101010);
+        g.fill(cx, cy - r, cx + 1, cy + r, 0xFF101010);
     }
 
     static boolean showFlash(LivingEntity entity) {
@@ -73,9 +102,12 @@ public final class Feedback {
         float k = Mth.lerp(partial, kickO, kick) / 3F;
         float s = Mth.lerp(partial, sprintO, sprint) * (1F - aim);
         float reload = 0F;
-        int left = RifleItem.reloadTicks(stack);
-        if (left > 0) {
-            float done = Mth.clamp((RifleItem.RELOAD_TICKS - left + partial) / RifleItem.RELOAD_TICKS, 0F, 1F);
+        int left = GunItem.reloadTicks(stack);
+        GunType type = ClientEvents.held();
+        if (left > 0 && type.shellByShell) {
+            reload = 0.35F;
+        } else if (left > 0) {
+            float done = Mth.clamp((type.reloadTicks - left + partial) / type.reloadTicks, 0F, 1F);
             reload = Mth.clamp(Math.min(done, 1F - done) * 5F, 0F, 1F);
         }
         // 銃のある位置を中心に回す

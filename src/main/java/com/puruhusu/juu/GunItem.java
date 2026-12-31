@@ -20,15 +20,12 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.HashMap;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
-/** 小銃。弾数・射撃モード・装填状態は ItemStack の NBT に持つ。 */
-public class RifleItem extends Item {
-    public static final int MAGAZINE = 30;
-    public static final int FIRE_INTERVAL = 2;   // tick (600発/分)
-    public static final int RELOAD_TICKS = 40;
-    private static final float HIP_SPREAD = 1.0F;    // 度（覗き込まずに撃つとき）
-    private static final float AIM_SPREAD = 0.25F;
+/** 銃。弾数・射撃モード・装填状態は ItemStack の NBT に持つ。 */
+public class GunItem extends Item {
     private static final float MOVE_SPREAD = 1.5F;
 
     private static final String AMMO = "Ammo";
@@ -36,10 +33,15 @@ public class RifleItem extends Item {
     private static final String SEMI = "Semi";
 
     /** サーバー側の連射速度制限。 */
-    private static final Map<Player, Long> NEXT_SHOT = new WeakHashMap<>();
+    private static final Map<Player, Map<Item, Long>> NEXT_SHOT = new WeakHashMap<>();
 
-    public RifleItem(Properties properties) {
+    public final GunType type;
+    private final Supplier<Item> round;
+
+    public GunItem(GunType type, Supplier<Item> round, Properties properties) {
         super(properties);
+        this.type = type;
+        this.round = round;
     }
 
     @Override
@@ -67,43 +69,55 @@ public class RifleItem extends Item {
         return tag != null && tag.getBoolean(SEMI);
     }
 
+    public Item round() {
+        return round.get();
+    }
+
+    /** 手に持っている銃の予備弾の数。 */
     public static int reserve(Player player) {
+        if (!(player.getMainHandItem().getItem() instanceof GunItem gun)) return 0;
         Inventory inv = player.getInventory();
         int count = 0;
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
-            if (s.is(Juu.ROUND.get())) count += s.getCount();
+            if (s.is(gun.round())) count += s.getCount();
         }
         return count;
     }
 
     public static void tryFire(ServerPlayer player, float yaw, float pitch, boolean aiming) {
         ItemStack stack = player.getMainHandItem();
-        if (!(stack.getItem() instanceof RifleItem) || player.isSpectator() || !player.isAlive()) return;
+        if (!(stack.getItem() instanceof GunItem gun) || player.isSpectator() || !player.isAlive()) return;
+        GunType type = gun.type;
         if (!Float.isFinite(yaw) || !Float.isFinite(pitch)) return;
-        if (reloadTicks(stack) > 0 || ammo(stack) <= 0) return;
+        if (reloadTicks(stack) > 0 && !type.shellByShell || ammo(stack) <= 0) return;
 
         ServerLevel level = player.serverLevel();
         // 通信の揺らぎで 1〜2 発まとめて届いても落とさないようにする
         long now = level.getGameTime();
-        long next = Math.max(NEXT_SHOT.getOrDefault(player, 0L), now - FIRE_INTERVAL);
-        if (next > now + FIRE_INTERVAL) return;
-        NEXT_SHOT.put(player, next + FIRE_INTERVAL);
+        Map<Item, Long> times = NEXT_SHOT.computeIfAbsent(player, p -> new HashMap<>());
+        long next = Math.max(times.getOrDefault(gun, 0L), now - type.interval);
+        if (next > now + Math.min(type.interval, 2)) return;
+        times.put(gun, next + type.interval);
+        if (reloadTicks(stack) > 0) stack.getOrCreateTag().putInt(RELOAD, 0);   // 一発ずつの装填は撃つと中断
 
         if (!player.getAbilities().instabuild) {
             stack.getOrCreateTag().putInt(AMMO, ammo(stack) - 1);
         }
 
-        float spread = aiming ? AIM_SPREAD : HIP_SPREAD;
+        float spread = aiming ? type.aimSpread : type.hipSpread;
         if (player.isSprinting() || !player.onGround()) spread += MOVE_SPREAD;
         float clampedPitch = Math.max(-90F, Math.min(90F, pitch));
 
-        BulletEntity bullet = new BulletEntity(level, player);
-        bullet.launch(clampedPitch, yaw, spread);
-        level.addFreshEntity(bullet);
+        for (int i = 0; i < type.pellets; i++) {
+            BulletEntity bullet = new BulletEntity(level, player);
+            bullet.setType(type);
+            bullet.launch(clampedPitch, yaw, spread + type.pelletSpread);
+            level.addFreshEntity(bullet);
+        }
 
         level.playSound(player, player.getX(), player.getEyeY(), player.getZ(),
-                Juu.SHOT.get(), SoundSource.PLAYERS, 6.0F, 0.96F + level.random.nextFloat() * 0.08F);
+                Juu.shot(type), SoundSource.PLAYERS, 6.0F, 0.96F + level.random.nextFloat() * 0.08F);
         Vec3 muzzle = player.getEyePosition().add(player.getViewVector(1F).scale(1.2)).add(0, -0.15, 0);
         for (ServerPlayer other : level.players()) {
             if (other != player) {
@@ -115,16 +129,16 @@ public class RifleItem extends Item {
 
     public static void startReload(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
-        if (!(stack.getItem() instanceof RifleItem) || player.isSpectator()) return;
-        if (reloadTicks(stack) > 0 || ammo(stack) >= MAGAZINE) return;
+        if (!(stack.getItem() instanceof GunItem gun) || player.isSpectator()) return;
+        if (reloadTicks(stack) > 0 || ammo(stack) >= gun.type.magazine) return;
         if (!player.getAbilities().instabuild && reserve(player) == 0) return;
-        stack.getOrCreateTag().putInt(RELOAD, RELOAD_TICKS);
-        play(player, Juu.MAG_OUT.get());
+        stack.getOrCreateTag().putInt(RELOAD, gun.type.reloadTicks);
+        if (!gun.type.shellByShell) play(player, Juu.MAG_OUT.get());
     }
 
     public static void toggleMode(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
-        if (!(stack.getItem() instanceof RifleItem)) return;
+        if (!(stack.getItem() instanceof GunItem gun) || !gun.type.auto) return;
         stack.getOrCreateTag().putBoolean(SEMI, !isSemi(stack));
         play(player, Juu.MODE.get());
     }
@@ -144,19 +158,25 @@ public class RifleItem extends Item {
             return;
         }
         stack.getOrCreateTag().putInt(RELOAD, left - 1);
-        if (left == 18) play(player, Juu.MAG_IN.get());
-        if (left == 7) play(player, Juu.BOLT.get());
-        if (left == 1) finishReload(stack, player);
+        if (type.shellByShell) {
+            if (left == 5) play(player, Juu.MAG_IN.get());
+            if (left == 1 && load(stack, player, 1) && ammo(stack) < type.magazine && (player.getAbilities().instabuild || reserve(player) > 0)) {
+                stack.getOrCreateTag().putInt(RELOAD, type.reloadTicks);
+            }
+            return;
+        }
+        if (left == type.reloadTicks * 9 / 20) play(player, Juu.MAG_IN.get());
+        if (left == type.reloadTicks * 7 / 40) play(player, Juu.BOLT.get());
+        if (left == 1) load(stack, player, type.magazine - ammo(stack));
     }
 
-    private static void finishReload(ItemStack stack, ServerPlayer player) {
-        int need = MAGAZINE - ammo(stack);
+    private boolean load(ItemStack stack, ServerPlayer player, int need) {
         if (!player.getAbilities().instabuild) {
             Inventory inv = player.getInventory();
             int taken = 0;
             for (int i = 0; i < inv.getContainerSize() && taken < need; i++) {
                 ItemStack s = inv.getItem(i);
-                if (!s.is(Juu.ROUND.get())) continue;
+                if (!s.is(round())) continue;
                 int n = Math.min(need - taken, s.getCount());
                 s.shrink(n);
                 taken += n;
@@ -164,6 +184,7 @@ public class RifleItem extends Item {
             need = taken;
         }
         stack.getOrCreateTag().putInt(AMMO, ammo(stack) + need);
+        return need > 0;
     }
 
     /** NBT が変わるたびに持ち替えアニメーションが出るのを防ぐ。 */

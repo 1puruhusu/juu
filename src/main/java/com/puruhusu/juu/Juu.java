@@ -18,6 +18,8 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import java.util.List;
+
 @Mod(Juu.MODID)
 public class Juu {
     public static final String MODID = "juu";
@@ -47,10 +49,37 @@ public class Juu {
                 () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(MODID, name)));
     }
 
-    public static final RegistryObject<Item> RIFLE =
-            ITEMS.register("rifle", () -> new RifleItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> ROUND =
-            ITEMS.register("rifle_round", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> ROUND = item("rifle_round");
+    public static final RegistryObject<Item> PISTOL_ROUND = item("pistol_round");
+    public static final RegistryObject<Item> SNIPER_ROUND = item("sniper_round");
+    public static final RegistryObject<Item> SHELL = item("shotgun_shell");
+
+    public static final RegistryObject<Item> RIFLE = gun(GunType.RIFLE, ROUND);
+    public static final RegistryObject<Item> SMG = gun(GunType.SMG, PISTOL_ROUND);
+    public static final RegistryObject<Item> SNIPER = gun(GunType.SNIPER, SNIPER_ROUND);
+    public static final RegistryObject<Item> SHOTGUN = gun(GunType.SHOTGUN, SHELL);
+    public static final List<RegistryObject<Item>> GUNS = List.of(RIFLE, SMG, SNIPER, SHOTGUN);
+
+    private static final RegistryObject<SoundEvent> SMG_SHOT = sound("smg_shot");
+    private static final RegistryObject<SoundEvent> SNIPER_SHOT = sound("sniper_shot");
+    private static final RegistryObject<SoundEvent> SHOTGUN_SHOT = sound("shotgun_shot");
+
+    public static SoundEvent shot(GunType type) {
+        return switch (type) {
+            case RIFLE -> SHOT.get();
+            case SMG -> SMG_SHOT.get();
+            case SNIPER -> SNIPER_SHOT.get();
+            case SHOTGUN -> SHOTGUN_SHOT.get();
+        };
+    }
+
+    private static RegistryObject<Item> item(String name) {
+        return ITEMS.register(name, () -> new Item(new Item.Properties()));
+    }
+
+    private static RegistryObject<Item> gun(GunType type, RegistryObject<Item> round) {
+        return ITEMS.register(type.id, () -> new GunItem(type, round, new Item.Properties().stacksTo(1)));
+    }
 
     public static final RegistryObject<EntityType<BulletEntity>> BULLET =
             ENTITIES.register("bullet", () -> EntityType.Builder
@@ -66,8 +95,8 @@ public class Juu {
                     .title(Component.translatable("itemGroup.juu"))
                     .icon(() -> new ItemStack(RIFLE.get()))
                     .displayItems((params, output) -> {
-                        output.accept(RIFLE.get());
-                        output.accept(ROUND.get());
+                        for (RegistryObject<Item> gun : GUNS) output.accept(gun.get());
+                        for (RegistryObject<Item> r : List.of(ROUND, PISTOL_ROUND, SNIPER_ROUND, SHELL)) output.accept(r.get());
                     })
                     .build());
 

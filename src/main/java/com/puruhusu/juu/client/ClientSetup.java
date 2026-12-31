@@ -2,7 +2,8 @@ package com.puruhusu.juu.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.puruhusu.juu.Juu;
-import com.puruhusu.juu.RifleItem;
+import com.puruhusu.juu.GunItem;
+import com.puruhusu.juu.GunType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -30,18 +31,20 @@ public final class ClientSetup {
     public static void setup(FMLClientSetupEvent event) {
         // 描画が始まる前に姿勢を登録する（後から増やすと HumanoidModel の switch が配列外になって落ちる）
         RiflePose.POSE.isTwoHanded();
-        event.enqueueWork(() -> ItemProperties.register(Juu.RIFLE.get(),
-                new ResourceLocation(Juu.MODID, "flash"),
-                (stack, level, entity, seed) -> Feedback.showFlash(entity) ? 1F : 0F));
-        event.enqueueWork(() -> ItemProperties.register(Juu.RIFLE.get(),
-                new ResourceLocation(Juu.MODID, "bare"),
-                (stack, level, entity, seed) -> FirstPerson.detached(stack, entity) ? 1F : 0F));
+        event.enqueueWork(() -> Juu.GUNS.forEach(gun -> {
+            ItemProperties.register(gun.get(), new ResourceLocation(Juu.MODID, "flash"),
+                    (stack, level, entity, seed) -> Feedback.showFlash(entity) ? 1F : 0F);
+            ItemProperties.register(gun.get(), new ResourceLocation(Juu.MODID, "bare"),
+                    (stack, level, entity, seed) -> FirstPerson.detached(stack, entity) ? 1F : 0F);
+        }));
     }
 
     @SubscribeEvent
     public static void models(ModelEvent.RegisterAdditional event) {
-        event.register(FirstPerson.MAG);
-        event.register(FirstPerson.BOLT);
+        for (GunType type : GunType.values()) {
+            event.register(FirstPerson.part(type, "mag"));
+            event.register(FirstPerson.part(type, "bolt"));
+        }
     }
 
     @SubscribeEvent
@@ -57,20 +60,24 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void overlays(RegisterGuiOverlaysEvent event) {
+        event.registerAboveAll("scope", (gui, graphics, partialTick, width, height) -> {
+            if (ClientEvents.scoped(partialTick)) Feedback.drawScope(graphics, width, height);
+        });
         event.registerAboveAll("hitmarker", (gui, graphics, partialTick, width, height) ->
                 Feedback.drawHitMarker(graphics, width, height));
         event.registerAboveAll("ammo", (gui, graphics, partialTick, width, height) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.options.hideGui) return;
             ItemStack stack = mc.player.getMainHandItem();
-            if (!(stack.getItem() instanceof RifleItem)) return;
+            if (!(stack.getItem() instanceof GunItem)) return;
 
             String reserve = mc.player.getAbilities().instabuild
-                    ? "∞" : String.valueOf(RifleItem.reserve(mc.player));
-            String text = RifleItem.ammo(stack) + " / " + reserve;
-            String mode = I18n.get(RifleItem.reloadTicks(stack) > 0 ? "hud.juu.reloading"
-                    : RifleItem.isSemi(stack) ? "hud.juu.semi" : "hud.juu.auto");
-            int color = RifleItem.ammo(stack) == 0 ? 0xFF5555 : 0xFFFFFF;
+                    ? "∞" : String.valueOf(GunItem.reserve(mc.player));
+            String text = GunItem.ammo(stack) + " / " + reserve;
+            GunType type = ((GunItem) stack.getItem()).type;
+            String mode = I18n.get(GunItem.reloadTicks(stack) > 0 ? "hud.juu.reloading"
+                    : !type.auto || GunItem.isSemi(stack) ? "hud.juu.semi" : "hud.juu.auto");
+            int color = GunItem.ammo(stack) == 0 ? 0xFF5555 : 0xFFFFFF;
             graphics.drawString(mc.font, text, width - 12 - mc.font.width(text), height - 30, color);
             graphics.drawString(mc.font, mode, width - 12 - mc.font.width(mode), height - 18, 0xAAAAAA);
         });
