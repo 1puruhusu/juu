@@ -66,7 +66,7 @@ public final class AutoTest {
         if (t == 240) shot(mc, "2_aim.png");
         if (t == 242) mc.options.keyUse.setDown(false);
         if (t == 260) mc.options.keyAttack.setDown(true);
-        if (t == 261) shot(mc, "3_fire.png");
+        if (t == 264) shot(mc, "3_fire.png");
         if (t == 266) shot(mc, "4_marker.png");
         if (t == 272) mc.options.keyAttack.setDown(false);
         if (t == 300) { report(mc, "after_auto"); KeyMapping.click(ClientSetup.MODE.getKey()); }
@@ -81,7 +81,20 @@ public final class AutoTest {
         if (t == 400) shot(mc, "6_reload.png");
         if (t == 440) { report(mc, "after_reload"); mc.setScreen(new InventoryScreen(mc.player)); }
         if (t == 455) shot(mc, "7_inventory.png");
-        if (t == 480) { System.out.println("AUTOTEST done"); mc.stop(); }
+        if (t == 460) { mc.setScreen(null); mc.player.setYRot(0F); mc.player.setXRot(10F);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); }
+        if (t == 480) { shot(mc, "8_third_back.png");
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); }
+        if (t == 500) shot(mc, "9_third_front.png");
+        if (t == 505) { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.options.keyUp.setDown(true); mc.player.setSprinting(true); }
+        if (t == 520) { System.out.println("AUTOTEST running sprint=" + mc.player.isSprinting());
+            mc.options.keyAttack.setDown(true); }
+        if (t == 526) { System.out.println("AUTOTEST firing sprint=" + mc.player.isSprinting());
+            shot(mc, "10_run_fire.png"); }
+        if (t == 528) { mc.options.keyAttack.setDown(false); mc.options.keyUp.setDown(false);
+            report(mc, "after_run_fire"); }
+        if (t == 545) { System.out.println("AUTOTEST done"); mc.stop(); }
     }
 
     private static void checkSounds(Minecraft mc) {

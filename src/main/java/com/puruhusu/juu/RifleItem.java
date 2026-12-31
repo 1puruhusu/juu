@@ -1,6 +1,10 @@
 package com.puruhusu.juu;
 
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,13 +20,14 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Consumer;
 
 /** 小銃。弾数・射撃モード・装填状態は ItemStack の NBT に持つ。 */
 public class RifleItem extends Item {
     public static final int MAGAZINE = 30;
     public static final int FIRE_INTERVAL = 2;   // tick (600発/分)
     public static final int RELOAD_TICKS = 40;
-    private static final float HIP_SPREAD = 2.5F;    // 度
+    private static final float HIP_SPREAD = 1.0F;    // 度（覗き込まずに撃つとき）
     private static final float AIM_SPREAD = 0.25F;
     private static final float MOVE_SPREAD = 1.5F;
 
@@ -35,6 +40,16 @@ public class RifleItem extends Item {
 
     public RifleItem(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(new IClientItemExtensions() {
+            @Override
+            public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
+                return com.puruhusu.juu.client.RiflePose.POSE;
+            }
+        });
     }
 
     public static int ammo(ItemStack stack) {

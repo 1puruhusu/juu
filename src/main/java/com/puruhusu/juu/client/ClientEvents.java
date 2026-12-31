@@ -31,7 +31,10 @@ public final class ClientEvents {
     private static final float MODEL_SIGHT_Y = 12.0F;
     private static final float MODEL_TRANSLATE_Y = 1.0F;
 
-    private static float aim, aimO;
+    /** aim: 銃を構えている度合い。zoom: 右クリックで覗き込む度合い。 */
+    private static float aim, aimO, zoom, zoomO;
+    private static int raiseHold;
+    private static boolean shotQueued;
     private static int cooldown;
     private static boolean triggerHeld;
     private static float pendingPitch, pendingYaw, recover;
@@ -51,10 +54,25 @@ public final class ClientEvents {
         boolean active = rifle && mc.screen == null && !player.isSpectator();
         ItemStack stack = player.getMainHandItem();
 
+        boolean trigger = active && mc.options.keyAttack.isDown();
+        boolean pressed = trigger && !triggerHeld;
+        triggerHeld = trigger;
+        boolean ready = RifleItem.reloadTicks(stack) == 0;
+        boolean loaded = RifleItem.ammo(stack) > 0;
+        if (pressed && ready && loaded) shotQueued = true;   // 構えている途中に離しても1発は撃つ
+        if (!active || !ready || !loaded) shotQueued = false;
+
+        // 撃つときは必ず構える。撃ち終わってもしばらくは構えたまま
+        if (!active) raiseHold = 0;
+        else if (trigger && loaded || shotQueued) raiseHold = 10;
+        else if (raiseHold > 0) raiseHold--;
+        boolean looking = active && ready && mc.options.keyUse.isDown();
+        boolean raised = looking || active && ready && raiseHold > 0;
+        if (raised) player.setSprinting(false);
         aimO = aim;
-        boolean aiming = active && mc.options.keyUse.isDown()
-                && RifleItem.reloadTicks(stack) == 0 && !player.isSprinting();
-        aim = Mth.clamp(aim + (aiming ? 0.34F : -0.34F), 0F, 1F);
+        aim = Mth.clamp(aim + (raised ? 0.34F : -0.34F), 0F, 1F);
+        zoomO = zoom;
+        zoom = Mth.clamp(zoom + (looking ? 0.34F : -0.34F), 0F, 1F);
 
         while (ClientSetup.RELOAD.consumeClick()) {
             if (active) Network.CHANNEL.sendToServer(new Network.Action(true));
@@ -65,26 +83,23 @@ public final class ClientEvents {
 
         Feedback.tick(player);
         if (cooldown > 0) cooldown--;
-        boolean trigger = active && mc.options.keyAttack.isDown();
-        if (trigger && cooldown == 0 && !(RifleItem.isSemi(stack) && triggerHeld)
-                && RifleItem.reloadTicks(stack) == 0) {
-            if (RifleItem.ammo(stack) > 0) {
-                Network.CHANNEL.sendToServer(
-                        new Network.Fire(player.getYRot(), player.getXRot(), aiming));
-                float power = aiming ? 0.7F : 1.0F;
-                pendingPitch += 1.3F * power;
-                pendingYaw += (player.getRandom().nextFloat() - 0.5F) * 0.9F * power;
-                cooldown = RifleItem.FIRE_INTERVAL;
-                Feedback.onShot(player, aiming);
-            } else if (!triggerHeld) {
-                if (!player.getAbilities().instabuild && RifleItem.reserve(player) == 0) {
-                    Feedback.play(Juu.DRY.get(), 1F);
-                } else {
-                    Network.CHANNEL.sendToServer(new Network.Action(true));  // 空なら自動で装填
-                }
+        boolean wantsShot = shotQueued || trigger && !RifleItem.isSemi(stack);
+        if (wantsShot && cooldown == 0 && ready && loaded && aim >= 1F) {
+            boolean precise = looking;
+            Network.CHANNEL.sendToServer(new Network.Fire(player.getYRot(), player.getXRot(), precise));
+            float power = precise ? 0.7F : 1.0F;
+            pendingPitch += 1.3F * power;
+            pendingYaw += (player.getRandom().nextFloat() - 0.5F) * 0.9F * power;
+            cooldown = RifleItem.FIRE_INTERVAL;
+            shotQueued = false;
+            Feedback.onShot(player);
+        } else if (pressed && ready && !loaded) {
+            if (!player.getAbilities().instabuild && RifleItem.reserve(player) == 0) {
+                Feedback.play(Juu.DRY.get(), 1F);
+            } else {
+                Network.CHANNEL.sendToServer(new Network.Action(true));  // 空なら自動で装填
             }
         }
-        triggerHeld = trigger;
 
         applyRecoil(player);
     }
@@ -118,7 +133,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onFov(ViewportEvent.ComputeFov event) {
         if (!event.usedConfiguredFov()) return;
-        float a = Mth.lerp((float) event.getPartialTick(), aimO, aim);
+        float a = Mth.lerp((float) event.getPartialTick(), zoomO, zoom);
         if (a > 0F) event.setFOV(event.getFOV() / Mth.lerp(a, 1F, ZOOM));
     }
 

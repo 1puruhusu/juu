@@ -9,14 +9,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 
 /** 撃った瞬間の反応（音・閃光・煙・銃の動き）と、命中表示。 */
 public final class Feedback {
@@ -36,18 +33,11 @@ public final class Feedback {
     }
 
     /** サーバーの応答を待たず、引き金を引いた tick に反応を出す。 */
-    static void onShot(LocalPlayer player, boolean aiming) {
+    static void onShot(LocalPlayer player) {
         shots++;
         flash = 1;
         kick = 3;
         play(Juu.SHOT.get(), 0.96F + player.getRandom().nextFloat() * 0.08F);
-        Vec3 look = player.getViewVector(1F);
-        Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
-        double side = aiming ? 0 : player.getMainArm() == HumanoidArm.RIGHT ? 0.25 : -0.25;
-        Vec3 p = player.getEyePosition().add(look.scale(1.4)).add(right.scale(side)).add(0, -0.2, 0);
-        if (aiming || shots % 2 != 0) return;   // 煙は視界を塞がないように間引く
-        Vec3 v = player.getDeltaMovement();
-        player.level().addParticle(ParticleTypes.SMOKE, p.x, p.y, p.z, v.x, 0.01, v.z);
     }
 
     public static void onHit(int type) {
@@ -79,7 +69,7 @@ public final class Feedback {
     /** 一人称の銃の動き: 反動で下がる、装填で傾ける、走行中は下げる。 */
     static void animate(PoseStack pose, ItemStack stack, float partial, int side, float aim) {
         float k = Mth.lerp(partial, kickO, kick) / 3F;
-        float s = Mth.lerp(partial, sprintO, sprint);
+        float s = Mth.lerp(partial, sprintO, sprint) * (1F - aim);
         float reload = 0F;
         int left = RifleItem.reloadTicks(stack);
         if (left > 0) {
