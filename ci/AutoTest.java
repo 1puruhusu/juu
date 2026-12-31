@@ -214,6 +214,15 @@ public final class AutoTest {
         }
         if (f == 388) shot(mc, "fx_9_impact_a.png");
         if (f == 412) shot(mc, "fx_9_impact_b.png");
+        // 無敵時間: 同じ tick に2回のダメージが両方入ること
+        if (f == 414) run(server, "execute at @p run summon minecraft:husk ~3 ~ ~ {NoAI:1b,Tags:[\"iframe\"],Health:100f,"
+                + "Attributes:[{Name:\"generic.max_health\",Base:100}]}");
+        if (f == 416) run(server, "damage @e[tag=iframe,limit=1] 5 minecraft:generic",
+                "damage @e[tag=iframe,limit=1] 5 minecraft:generic");
+        if (f == 418) server.execute(() -> server.overworld().getAllEntities().forEach(e -> {
+            if (e.getTags().contains("iframe")) System.out.println("AUTOTEST iframe mob health="
+                    + ((net.minecraft.world.entity.LivingEntity) e).getHealth());
+        }));
         if (f == 420) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
                 + " holes=" + Fx.holes); System.out.println("AUTOTEST done"); mc.stop(); }
     }
