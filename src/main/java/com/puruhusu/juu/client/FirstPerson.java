@@ -38,7 +38,7 @@ final class FirstPerson {
         return Feedback.drawingHand && entity != null && entity == mc.player && RifleItem.reloadTicks(stack) > 0;
     }
 
-    static void render(RenderHandEvent event, int side) {
+    static void render(RenderHandEvent event, int side, float aim) {
         AbstractClientPlayer player = Minecraft.getInstance().player;
         if (player == null || player.isInvisible()) return;
         ItemStack stack = event.getItemStack();
@@ -68,10 +68,13 @@ final class FirstPerson {
             part(pose, buffers, light, stack, side, equip, BOLT, new Vector3f(0F, 0F, 1.6F * pull));
         }
 
+        // 照準中は腕が視界を塞がないように、手と肘を下げる
+        Vector3f grip = new Vector3f(GRIP).add(0F, -1.5F * aim, 0F);
+        left.add(0F, -3.5F * aim, 0F);
         arm(pose, buffers, light, player, side, true,
-                view(GRIP, side, equip), view(new Vector3f(8F + 9F * side, -4F, 27F), side, equip));
+                view(grip, side, equip), view(new Vector3f(8F + 9F * side, -4F - 12F * aim, 27F), side, equip));
         arm(pose, buffers, light, player, side, false,
-                view(left, side, equip), view(new Vector3f(8F - 13F * side, -3F, 15F), side, equip));
+                view(left, side, equip), view(new Vector3f(8F - 13F * side, -3F - 16F * aim, 15F), side, equip));
     }
 
     private static float ease(float p, float from, float to) {

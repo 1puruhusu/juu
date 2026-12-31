@@ -154,7 +154,7 @@ public final class ClientEvents {
         PoseStack pose = event.getPoseStack();
         pose.translate(-0.56F * side * a, y * a, -0.3F * a);
         Feedback.animate(pose, event.getItemStack(), event.getPartialTick(), side, a);
-        FirstPerson.render(event, side);
+        FirstPerson.render(event, side, a);
     }
 
     // 支える腕は伸ばして描くので、描画の前後で必ず元に戻す（モデルは全員で共有している）
