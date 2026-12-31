@@ -185,7 +185,7 @@ public final class AutoTest {
             int at = 60 + i * 30;
             if (f == at - 5) { mc.player.setYRot(yaws[i]); mc.player.setXRot(2F); }
             if (f == at) mc.options.keyAttack.setDown(true);
-            if (f == at + 8) shot(mc, "fx_" + i + "_fire.png");
+            if (f == at + 6) shot(mc, "fx_" + i + "_fire.png");
             if (f == at + 10) mc.options.keyAttack.setDown(false);
             if (f == at + 14) shot(mc, "fx_" + i + "_after.png");
         }
@@ -198,7 +198,7 @@ public final class AutoTest {
         if (f == 310) { run(server, "time set noon", "execute at @p run fill ~-3 ~-1 ~3 ~3 ~-1 ~8 minecraft:water"); 
             mc.player.setYRot(0F); mc.player.setXRot(18F); }
         if (f == 340) mc.options.keyAttack.setDown(true);
-        if (f == 346) shot(mc, "fx_8_water.png");
+        if (f == 345) shot(mc, "fx_8_water.png");
         if (f == 350) mc.options.keyAttack.setDown(false);
         if (f == 360) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
                 + " holes=" + Fx.holes); System.out.println("AUTOTEST done"); mc.stop(); }

@@ -75,7 +75,7 @@ public final class Fx {
         for (int i = 0; i < (big ? 9 : 3); i++) {
             double speed = 0.04 + r.nextDouble() * (big ? 0.3 : 0.14);
             smoke(muzzle.add(jitter(r, 0.03)), look.scale(speed).add(jitter(r, 0.012)),
-                    big ? 0.13F : 0.07F, big ? 0.35F : 0.2F, 14 + r.nextInt(big ? 24 : 12), 0.82F);
+                    big ? 0.13F : 0.07F, big ? 0.6F : 0.4F, 14 + r.nextInt(big ? 24 : 12), 0.82F);
         }
         for (int i = 0; i < (big ? 10 : 3); i++) {
             if (spawn(Juu.FX_SPARK.get(), muzzle, look.scale(0.4 + r.nextDouble() * 0.5).add(jitter(r, 0.1)))
@@ -92,7 +92,7 @@ public final class Fx {
                 Vec3 v = new Vec3(r.nextGaussian() * 0.08, 0.01 + r.nextDouble() * 0.03, r.nextGaussian() * 0.08);
                 if (spawn(Juu.FX_SMOKE.get(), new Vec3(front.x, below.getY() + 1.1, front.z), v)
                         instanceof FxParticles.Smoke s) {
-                    s.setup(0.2F, 0.3F, 25 + r.nextInt(25), 1F);
+                    s.setup(0.2F, 0.6F, 25 + r.nextInt(25), 1F);
                     s.tint(color);
                 }
             }
@@ -124,7 +124,7 @@ public final class Fx {
         if (quiet > 6 && heat > 6F && !off()) {   // 撃ち終わった銃口からうっすら煙
             boolean aimed = scopedOrAimed();
             smoke(local(player, 1.55, aimed ? 0 : 0.27, aimed ? -0.1 : -0.19),
-                    jitter(player.getRandom(), 0.003).add(0, 0.012, 0), 0.025F, Math.min(0.22F, heat * 0.01F), 26, 0.9F);
+                    jitter(player.getRandom(), 0.003).add(0, 0.012, 0), 0.025F, Math.min(0.35F, 0.15F + heat * 0.008F), 26, 0.9F);
         }
         heat = Math.max(0F, heat - 0.35F);
     }
@@ -155,7 +155,7 @@ public final class Fx {
             }
             for (int i = 0; i < 8; i++) {
                 smoke(p.add(jitter(r, 0.05)), new Vec3(r.nextGaussian() * 0.015, 0.08 + r.nextDouble() * 0.14,
-                        r.nextGaussian() * 0.015), 0.09F, 0.55F, 10 + r.nextInt(8), 1F);
+                        r.nextGaussian() * 0.015), 0.11F, 0.9F, 10 + r.nextInt(8), 1F);
             }
             level.playLocalSound(p.x, p.y, p.z, net.minecraft.sounds.SoundEvents.GENERIC_SPLASH,
                     SoundSource.BLOCKS, 0.5F, 1.5F, false);
@@ -163,7 +163,7 @@ public final class Fx {
         }
         if (kind == 1) {   // 生き物は控えめに、服のほこりだけ
             for (int i = 0; i < 5; i++) {
-                smoke(p, incoming.scale(-0.04).add(jitter(r, 0.025)), 0.06F, 0.4F, 8 + r.nextInt(8), 0.55F);
+                smoke(p, incoming.scale(-0.04).add(jitter(r, 0.025)), 0.07F, 0.7F, 8 + r.nextInt(8), 0.55F);
             }
             return;
         }
@@ -193,7 +193,7 @@ public final class Fx {
         for (int i = 0; i < (soft ? 9 : stone ? 6 : 3); i++) {
             Vec3 v = n.scale(0.03 + r.nextDouble() * (soft ? 0.14 : 0.08)).add(jitter(r, 0.015));
             if (spawn(Juu.FX_SMOKE.get(), out, v) instanceof FxParticles.Smoke s) {
-                s.setup(soft ? 0.14F : 0.1F, soft ? 0.6F : 0.45F, 18 + r.nextInt(soft ? 30 : 20), 1.1F);
+                s.setup(soft ? 0.14F : 0.1F, soft ? 0.95F : 0.8F, 18 + r.nextInt(soft ? 30 : 20), 1.1F);
                 s.tint(color);
             }
         }
@@ -208,7 +208,7 @@ public final class Fx {
         if (state.isSolidRender(level, pos) || metal || wood) {
             if (spawn(Juu.FX_HOLE.get(), p.add(n.scale(0.004 + r.nextDouble() * 0.002)), Vec3.ZERO)
                     instanceof FxParticles.Hole h) {
-                h.setup(face, pos, wood ? 0.075F : 0.09F, wood ? 0x6B4A2A : 0xFFFFFF);
+                h.setup(face, pos, wood ? 0.085F : 0.1F, wood ? 0x6B4A2A : 0xFFFFFF);
                 HOLES.add(h);
                 holes++;
                 while (HOLES.size() > MAX_HOLES) HOLES.poll().remove();

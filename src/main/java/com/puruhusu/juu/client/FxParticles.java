@@ -96,7 +96,7 @@ public final class FxParticles {
             super.tick();
             float t = (float) age / lifetime;
             quadSize = startSize * (1F + 3.2F * (float) Math.sqrt(t));
-            alpha = startAlpha * (1F - t) * (1F - t);
+            alpha = startAlpha * (float) Math.pow(1F - t, 1.2);
             oRoll = roll;
             roll += 0.012F;
         }

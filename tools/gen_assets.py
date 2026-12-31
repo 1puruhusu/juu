@@ -105,7 +105,7 @@ def cloud(seed, n=64):
     k = np.hypot(np.fft.fftfreq(n)[:, None], np.fft.fftfreq(n)[None, :]); k[0, 0] = 1
     v = np.fft.ifft2(f / k ** 1.8).real; v = (v - v.min()) / (v.max() - v.min())
     edge = np.clip(1 - np.hypot(xx, yy), 0, 1)
-    return np.clip(edge ** 0.9 * (v * 2.2 - 0.25), 0, 1), v
+    return np.clip(edge ** 0.6 * (v * 1.8 + 0.25), 0, 1), v
 for i in range(4):
     a, v = cloud(10 + i)
     texture(f'smoke_{i}', (170 + 85 * v)[..., None].astype(np.uint8).repeat(3, 2), a)
