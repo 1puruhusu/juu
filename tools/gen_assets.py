@@ -41,6 +41,11 @@ for i in (1, 2):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'tools/recordings/rifle_shot{i}.wav', '-c:a', 'libvorbis',
                     '-q:a', '4', '-bitexact', A + f'sounds/rifle_shot{i}.ogg'], check=True)
 
+# 以前の銃声合成と同じ数の乱数を進め、ほかの効果音が変わらないようにする
+for _ in range(3):
+    for d in (0.06, 0.3, 0.8, 0.5):
+        rng.standard_normal(len(t(d)))
+
 def click(delay, total, lo=1500, hi=8000, amp=1.0):
     return noise(0.04, lo, hi, 0.006, delay, total) * amp + tone(2100, 0.05, 0.01, delay, total) * 0.3 * amp
 
