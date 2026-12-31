@@ -36,13 +36,10 @@ def save(name, x, peak=0.9):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f.name, '-c:a', 'libvorbis', '-q:a', '4',
                         '-bitexact', A + f'sounds/{name}.ogg'], check=True)
 
-# 銃声: 鋭い破裂音 + 低い胴鳴り + 遅れて返る残響
-for i, f0 in enumerate((150, 138, 163), 1):
-    T = 0.9
-    x = (noise(0.06, 900, 12000, 0.008, total=T) * 1.0 + noise(0.3, 80, 2500, 0.045, total=T) * 0.9
-         + tone(f0, 0.25, 0.06, total=T, drop=4) * 0.8 + noise(0.8, 100, 1800, 0.22, 0.03, T) * 0.22
-         + noise(0.5, 200, 1400, 0.12, 0.17, T) * 0.10)
-    save(f'rifle_shot{i}', np.tanh(x * 1.8))
+# 銃声: 実録音を使う（The Free Firearm Sound Library, CC0。Ruger Mark III を切り出して整えたもの）
+for i in (1, 2):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'tools/recordings/rifle_shot{i}.wav', '-c:a', 'libvorbis',
+                    '-q:a', '4', '-bitexact', A + f'sounds/rifle_shot{i}.ogg'], check=True)
 
 def click(delay, total, lo=1500, hi=8000, amp=1.0):
     return noise(0.04, lo, hi, 0.006, delay, total) * amp + tone(2100, 0.05, 0.01, delay, total) * 0.3 * amp
@@ -59,7 +56,7 @@ save('kill', tone(900, 0.2, 0.05, 0, 0.25) + tone(1350, 0.18, 0.06, 0.07, 0.25),
 KEYS = ['rifle_shot', 'rifle_dry', 'rifle_mode', 'rifle_mag_out', 'rifle_mag_in', 'rifle_bolt',
         'hit', 'headshot', 'kill']
 json.dump({k: {'subtitle': 'subtitles.juu.' + k,
-               'sounds': ['juu:' + k + s for s in (('1', '2', '3') if k == 'rifle_shot' else ('',))]}
+               'sounds': ['juu:' + k + s for s in (('1', '2') if k == 'rifle_shot' else ('',))]}
            for k in KEYS}, open(A + 'sounds.json', 'w'), indent=2)
 
 # 閃光テクスチャ（中心が白く外へ橙、輪郭は星形）
