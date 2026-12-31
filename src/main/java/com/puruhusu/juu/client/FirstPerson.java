@@ -111,12 +111,14 @@ final class FirstPerson {
 
         Vector3f toShoulder = new Vector3f(elbow).sub(hand).normalize();
         Vector3f down = new Vector3f(toShoulder).negate();   // 腕のモデルは肩から +Y が手の向き
-        float length = 0.62F;
+        // 太さと長さは、3人称の「銃に対する腕の比率」に合わせる（支える腕は 1.35 倍の長さ）
+        float total = main ? 0.86F : 1.16F;
+        float length = total - 0.12F;   // 先端は手の位置より少し先に出る
         pose.pushPose();
         pose.translate(hand.x + toShoulder.x * length, hand.y + toShoulder.y * length,
                 hand.z + toShoulder.z * length);
         pose.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), down));
-        pose.scale(0.55F, length / (10F / 16F), 0.55F);
+        pose.scale(1.15F, total / (12F / 16F), 1.15F);
         // 腕の箱の中心と肩側の端を原点に合わせる
         float centre = (slim ? 0.5F : 1F) * (right ? -1F : 1F);
         pose.translate(-centre / 16F, 2F / 16F, 0F);
