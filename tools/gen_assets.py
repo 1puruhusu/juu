@@ -121,13 +121,13 @@ for gun, (muzzle, icon, recoils) in {'rifle': (-8.2, .5, True), 'smg': (-3.2, .6
                 'children': parts(f'{gun}_body', f'{gun}_mag', f'{gun}_bolt'),
                 'overrides': [{'predicate': {'juu:flash': 1}, 'model': f'juu:item/{gun}_flash'},
                               {'predicate': {'juu:bare': 1}, 'model': f'juu:item/{gun}_body'}]})
-    z = muzzle - .8
+    z = max(muzzle - .8, -15.0)   # モデルの箱は -16 までしか置けない
     write(f'{gun}_flash', {'loader': 'forge:composite', 'textures': part, 'display': d, 'children': {
         **parts(f'{gun}_body', f'{gun}_mag', f'{gun}_bolt_back' if recoils else f'{gun}_bolt'),
         'flash': {'textures': {'flash': 'juu:item/flash'}, 'elements': [
             plane([6, 7, z], [10, 11, z], ['north', 'south']),
-            plane([8, 7, z - 4], [8, 11, z + 1], ['east', 'west']),
-            plane([6, 9, z - 4], [10, 9, z + 1], ['up', 'down'])]}}})
+            plane([8, 7, max(z - 4, -16)], [8, 11, z + 1], ['east', 'west']),
+            plane([6, 9, max(z - 4, -16)], [10, 9, z + 1], ['up', 'down'])]}}})
 
 # 弾のアイコン（真鍮の薬莢。散弾は赤い筒）
 for name, top, body, width, height in (('rifle_round', (190, 120, 70), (212, 170, 80), 4, 10),
