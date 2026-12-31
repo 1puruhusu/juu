@@ -53,7 +53,8 @@ public final class AutoTest {
         t++;
 
         if (t == 100) {
-            run(server, "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "time set noon",
+            run(server, "kill @e[type=slime]", "effect give @p minecraft:resistance 100000 4 true",
+                    "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "time set noon",
                     "weather clear", "execute as @p at @s run tp @s ~ ~ ~ 0 0",
                     "item replace entity @p hotbar.0 with juu:rifle{Ammo:30}",
                     "give @p juu:rifle_round 64",
@@ -146,7 +147,7 @@ public final class AutoTest {
             int i = (t - 800) / 200, u = (t - 800) % 200;
             String g = guns[i];
             if (u == 0) { mc.player.setYRot(0F); mc.player.setXRot(0F);
-                run(server, "kill @e[type=husk]", "clear @p",
+                run(server, "kill @e[type=husk]", "kill @e[type=slime]", "clear @p",
                         "item replace entity @p hotbar.0 with juu:" + g + "{Ammo:4}",
                         "give @p juu:" + rounds[i] + " 20",
                         "execute at @p run summon minecraft:husk ~ ~ ~8 {NoAI:1b,Health:500f,"
