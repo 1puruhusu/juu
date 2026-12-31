@@ -200,7 +200,21 @@ public final class AutoTest {
         if (f == 340) mc.options.keyAttack.setDown(true);
         if (f == 345) shot(mc, "fx_8_water.png");
         if (f == 350) mc.options.keyAttack.setDown(false);
-        if (f == 360) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
+        // 着弾だけを各材質の面に出して、銃に隠れずに撮る
+        if (f == 351) mc.player.setXRot(-3F);
+        if (f == 385 || f == 405) {
+            int z = net.minecraft.util.Mth.floor(mc.player.getZ()) + 6;
+            for (int dx = -5; dx <= 5; dx += 2) {
+                for (int k = 0; k < 3; k++) {
+                    var at = new net.minecraft.world.phys.Vec3(100.5 + dx + k * 0.15, mc.player.getY() + 2.4 - k * 0.2, z);
+                    Fx.impact(0, at, new net.minecraft.world.phys.Vec3(0, 0, 1), net.minecraft.core.Direction.NORTH,
+                            net.minecraft.core.BlockPos.containing(at.x, at.y, z + 0.5));
+                }
+            }
+        }
+        if (f == 388) shot(mc, "fx_9_impact_a.png");
+        if (f == 412) shot(mc, "fx_9_impact_b.png");
+        if (f == 420) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
                 + " holes=" + Fx.holes); System.out.println("AUTOTEST done"); mc.stop(); }
     }
 
