@@ -1,0 +1,137 @@
+package com.puruhusu.juu.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.puruhusu.juu.Juu;
+import com.puruhusu.juu.RifleItem;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.client.event.RenderHandEvent;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/** 一人称の両腕と、装填中の弾倉・遊底の動き。座標はモデルの px（x右 y上 z後ろ）。 */
+final class FirstPerson {
+    static final ResourceLocation MAG = new ResourceLocation(Juu.MODID, "item/rifle_mag");
+    static final ResourceLocation BOLT = new ResourceLocation(Juu.MODID, "item/rifle_bolt");
+
+    private static final Vector3f GRIP = new Vector3f(8.2F, 5.4F, 14.4F);
+    private static final Vector3f GUARD = new Vector3f(7.6F, 7.9F, 1.2F);
+    private static final Vector3f MAG_HOLD = new Vector3f(7.4F, 3.2F, 7.4F);
+    private static final Vector3f HANDLE = new Vector3f(9.0F, 10.0F, 10.6F);
+
+    /** 装填中の一人称では、弾倉と遊底を外したモデルにして、別に描く。 */
+    static boolean detached(ItemStack stack, LivingEntity entity) {
+        Minecraft mc = Minecraft.getInstance();
+        return Feedback.drawingHand && entity != null && entity == mc.player && RifleItem.reloadTicks(stack) > 0;
+    }
+
+    static void render(RenderHandEvent event, int side) {
+        AbstractClientPlayer player = Minecraft.getInstance().player;
+        if (player == null || player.isInvisible()) return;
+        ItemStack stack = event.getItemStack();
+        PoseStack pose = event.getPoseStack();
+        MultiBufferSource buffers = event.getMultiBufferSource();
+        int light = event.getPackedLight();
+        float equip = event.getEquipProgress();
+
+        Vector3f left = new Vector3f(GUARD);
+        int ticks = RifleItem.reloadTicks(stack);
+        if (ticks > 0) {
+            float p = Mth.clamp((RifleItem.RELOAD_TICKS - ticks + event.getPartialTick())
+                    / RifleItem.RELOAD_TICKS, 0F, 1F);
+            // 弾倉: 抜いて下へ → 新しいものを差す（差し込みの音と同じ p=0.55）
+            float down = p < 0.32F ? ease(p, 0.12F, 0.32F) : 1F - ease(p, 0.38F, 0.55F);
+            Vector3f mag = new Vector3f(0F, -11F * down, -1.5F * down);
+            // 遊底: p=0.82 で引いて戻す
+            float pull = p < 0.82F ? ease(p, 0.74F, 0.82F) : 1F - ease(p, 0.82F, 0.9F);
+
+            Vector3f magHand = new Vector3f(MAG_HOLD).add(mag);
+            Vector3f handle = new Vector3f(HANDLE).add(0F, 0F, 1.6F * pull);
+            if (p < 0.6F) left.lerp(magHand, ease(p, 0F, 0.12F));
+            else if (p < 0.88F) left.set(magHand).lerp(handle, ease(p, 0.6F, 0.74F));
+            else left.set(handle).lerp(GUARD, ease(p, 0.88F, 1F));
+
+            part(pose, buffers, light, stack, side, equip, MAG, mag);
+            part(pose, buffers, light, stack, side, equip, BOLT, new Vector3f(0F, 0F, 1.6F * pull));
+        }
+
+        arm(pose, buffers, light, player, side, true,
+                view(GRIP, side, equip), view(new Vector3f(8F + 9F * side, -4F, 27F), side, equip));
+        arm(pose, buffers, light, player, side, false,
+                view(left, side, equip), view(new Vector3f(8F - 13F * side, -3F, 15F), side, equip));
+    }
+
+    private static float ease(float p, float from, float to) {
+        float x = Mth.clamp((p - from) / (to - from), 0F, 1F);
+        return x * x * (3F - 2F * x);
+    }
+
+    /** モデルの px を、手を描く座標系に変換する（models/item の display と合わせる）。 */
+    private static Vector3f view(Vector3f px, int side, float equip) {
+        return new Vector3f(0.56F * side + 0.8F * (px.x / 16F - 0.5F),
+                -0.52F - 0.6F * equip + 1F / 16F + 0.8F * (px.y / 16F - 0.5F),
+                -0.72F + 0.8F * (px.z / 16F - 0.5F));
+    }
+
+    private static void part(PoseStack pose, MultiBufferSource buffers, int light, ItemStack stack,
+                             int side, float equip, ResourceLocation model, Vector3f offset) {
+        Minecraft mc = Minecraft.getInstance();
+        pose.pushPose();
+        pose.translate(0.56F * side + 0.05F * offset.x, -0.52F - 0.6F * equip + 0.05F * offset.y,
+                -0.72F + 0.05F * offset.z);
+        mc.getItemRenderer().render(stack, side > 0 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
+                        : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, side < 0, pose, buffers, light,
+                OverlayTexture.NO_OVERLAY, mc.getModelManager().getModel(model));
+        pose.popPose();
+    }
+
+    /** プレイヤーの腕を、手の位置から肘の方向へ向けて描く。 */
+    private static void arm(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
+                            int side, boolean main, Vector3f hand, Vector3f elbow) {
+        PlayerRenderer renderer = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher()
+                .<AbstractClientPlayer>getRenderer(player);
+        PlayerModel<AbstractClientPlayer> model = renderer.getModel();
+        boolean right = main == (side > 0);
+        boolean slim = "slim".equals(player.getModelName());
+        ModelPart arm = right ? model.rightArm : model.leftArm;
+        ModelPart sleeve = right ? model.rightSleeve : model.leftSleeve;
+
+        Vector3f toShoulder = new Vector3f(elbow).sub(hand).normalize();
+        Vector3f down = new Vector3f(toShoulder).negate();   // 腕のモデルは肩から +Y が手の向き
+        float length = 0.62F;
+        pose.pushPose();
+        pose.translate(hand.x + toShoulder.x * length, hand.y + toShoulder.y * length,
+                hand.z + toShoulder.z * length);
+        pose.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), down));
+        pose.scale(0.55F, length / (10F / 16F), 0.55F);
+        // 腕の箱の中心と肩側の端を原点に合わせる
+        float centre = (slim ? 0.5F : 1F) * (right ? -1F : 1F);
+        pose.translate(-centre / 16F, 2F / 16F, 0F);
+
+        ResourceLocation skin = player.getSkinTextureLocation();
+        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(skin));
+        for (ModelPart part : new ModelPart[]{arm, sleeve}) {
+            PartPose saved = part.storePose();
+            boolean visible = part.visible;
+            part.loadPose(PartPose.ZERO);
+            part.visible = true;
+            part.render(pose, out, light, OverlayTexture.NO_OVERLAY);
+            part.loadPose(saved);
+            part.visible = visible;
+        }
+        pose.popPose();
+    }
+}

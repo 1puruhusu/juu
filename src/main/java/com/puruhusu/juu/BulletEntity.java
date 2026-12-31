@@ -33,8 +33,14 @@ public class BulletEntity extends Projectile implements IEntityAdditionalSpawnDa
     private static final float DAMAGE = 6.0F;
     private static final float HEADSHOT = 1.8F;
 
+    /** クライアントの曳光表示用。 */
+    public Vec3 spawnPos;
+    public int ownerId = -1;
+    public double tracerLimit = -1;
+
     public BulletEntity(EntityType<? extends BulletEntity> type, Level level) {
         super(type, level);
+        noCulling = true;
     }
 
     public BulletEntity(Level level, LivingEntity owner) {
@@ -138,10 +144,13 @@ public class BulletEntity extends Projectile implements IEntityAdditionalSpawnDa
         buf.writeDouble(v.x);
         buf.writeDouble(v.y);
         buf.writeDouble(v.z);
+        buf.writeVarInt(getOwner() == null ? -1 : getOwner().getId());
     }
 
     @Override
     public void readSpawnData(FriendlyByteBuf buf) {
         setDeltaMovement(buf.readDouble(), buf.readDouble(), buf.readDouble());
+        ownerId = buf.readVarInt();
+        spawnPos = position();
     }
 }

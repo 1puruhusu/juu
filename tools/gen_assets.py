@@ -89,15 +89,22 @@ display = {'firstperson_righthand': hand(1), 'firstperson_lefthand': hand(1),
            'ground': {'scale': [0.45, 0.45, 0.45]},
            'fixed': {'rotation': [0, 90, 0], 'scale': [0.6, 0.6, 0.6]}}
 particle = {'particle': 'juu:item/rifle'}
-write('rifle_body', {'loader': 'forge:obj', 'model': 'juu:models/item/rifle.obj', 'flip_v': True,
-                     'automatic_culling': False, 'shade_quads': False, 'textures': particle, 'display': display})
-write('rifle', {'parent': 'juu:item/rifle_body',
-                'overrides': [{'predicate': {'juu:flash': 1}, 'model': 'juu:item/rifle_flash'}]})
+def obj(model):
+    return {'loader': 'forge:obj', 'model': f'juu:models/item/{model}.obj', 'flip_v': True,
+            'automatic_culling': False, 'shade_quads': False, 'textures': particle, 'display': display}
+for name, model in (('rifle_body', 'rifle'), ('rifle_mag', 'rifle_mag'), ('rifle_bolt', 'rifle_bolt'),
+                    ('rifle_bolt_back', 'rifle_bolt_back')):
+    write(name, obj(model))
+def parts(*names): return {n: {'parent': 'juu:item/' + n} for n in names}
+write('rifle', {'loader': 'forge:composite', 'textures': particle, 'display': display,
+                'children': parts('rifle_body', 'rifle_mag', 'rifle_bolt'),
+                'overrides': [{'predicate': {'juu:flash': 1}, 'model': 'juu:item/rifle_flash'},
+                              {'predicate': {'juu:bare': 1}, 'model': 'juu:item/rifle_body'}]})
 def plane(a, b, faces):
     return {'from': a, 'to': b, 'shade': False, 'forge_data': {'block_light': 15, 'sky_light': 15},
             'faces': {f: {'texture': '#flash', 'uv': [0, 0, 16, 16]} for f in faces}}
 write('rifle_flash', {'loader': 'forge:composite', 'textures': particle, 'display': display, 'children': {
-    'gun': {'parent': 'juu:item/rifle_body'},
+    **parts('rifle_body', 'rifle_mag', 'rifle_bolt_back'),
     'flash': {'textures': {'flash': 'juu:item/flash'}, 'elements': [
         plane([6, 7, -9], [10, 11, -9], ['north', 'south']),
         plane([8, 7, -13], [8, 11, -8], ['east', 'west']),

@@ -166,6 +166,10 @@ prism('buttpad', [(23.75, 5.55), (24.35, 5.7), (24.35, 9.85), (23.75, 10.1)], 7.
 box('swivel', 7.8, 8.2, 6.0, 6.45, 21.4, 22.2, 'steel', .1)
 
 # ---- 結合して UV 展開し、焼き込む ----
+for o in objs:
+    base = o.name.split('.')[0]
+    part = 'mag' if base in ('mag', 'magfloor', 'rib') else 'bolt' if base in ('bolt', 'charging') else 'body'
+    o.vertex_groups.new(name=part).add(range(len(o.data.vertices)), 1.0, 'REPLACE')
 bpy.ops.object.select_all(action='DESELECT')
 for o in objs: o.select_set(True)
 bpy.context.view_layer.objects.active = objs[0]
@@ -189,21 +193,26 @@ img.filepath_raw = A + 'textures/item/rifle.png'; img.file_format = 'PNG'; img.s
 me = gun.data
 me.calc_loop_triangles()
 uv = me.uv_layers.active.data
-out = ['mtllib rifle.mtl', 'usemtl rifle']
-tris = 0
-for t in me.loop_triangles:
-    idx = []
-    for li, vi in zip(t.loops, t.vertices):
-        v = me.vertices[vi].co; n = me.corner_normals[li].vector; u = uv[li].uv
-        out.append(f'v {v.x:.5f} {v.z:.5f} {-v.y:.5f}')
-        out.append(f'vt {u.x:.5f} {u.y:.5f}')
-        out.append(f'vn {n.x:.4f} {n.z:.4f} {-n.y:.4f}')
-        idx.append(tris * 3 + len(idx) + 1)
-    out.append('f ' + ' '.join(f'{i}/{i}/{i}' for i in idx))
-    tris += 1
-open(A + 'models/item/rifle.obj', 'w').write('\n'.join(out) + '\n')
+names = [g.name for g in gun.vertex_groups]
+def export(filename, part, dz=0.0):
+    out = ['mtllib rifle.mtl', 'usemtl rifle']
+    tris = 0
+    for t in me.loop_triangles:
+        if names[me.vertices[t.vertices[0]].groups[0].group] != part: continue
+        for li, vi in zip(t.loops, t.vertices):
+            v = me.vertices[vi].co; n = me.corner_normals[li].vector; u = uv[li].uv
+            out.append(f'v {v.x:.5f} {v.z:.5f} {-v.y + dz / 16:.5f}')
+            out.append(f'vt {u.x:.5f} {u.y:.5f}')
+            out.append(f'vn {n.x:.4f} {n.z:.4f} {-n.y:.4f}')
+        out.append('f ' + ' '.join(f'{i}/{i}/{i}' for i in range(tris * 3 + 1, tris * 3 + 4)))
+        tris += 1
+    open(A + f'models/item/{filename}.obj', 'w').write('\n'.join(out) + '\n')
+    print(filename, 'triangles', tris)
+export('rifle', 'body')
+export('rifle_mag', 'mag')
+export('rifle_bolt', 'bolt')
+export('rifle_bolt_back', 'bolt', 1.3)
 open(A + 'models/item/rifle.mtl', 'w').write('newmtl rifle\nmap_Kd juu:item/rifle\n')
-print('triangles', tris)
 
 if len(sys.argv) > 1:
     cam = bpy.data.cameras.new('c'); cam.lens = 70

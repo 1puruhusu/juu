@@ -16,6 +16,7 @@ import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
@@ -153,6 +154,18 @@ public final class ClientEvents {
         PoseStack pose = event.getPoseStack();
         pose.translate(-0.56F * side * a, y * a, -0.3F * a);
         Feedback.animate(pose, event.getItemStack(), event.getPartialTick(), side, a);
+        FirstPerson.render(event, side);
+    }
+
+    // 支える腕は伸ばして描くので、描画の前後で必ず元に戻す（モデルは全員で共有している）
+    @SubscribeEvent
+    public static void beforePlayer(RenderPlayerEvent.Pre event) {
+        RiflePose.resetScale(event.getRenderer().getModel());
+    }
+
+    @SubscribeEvent
+    public static void afterPlayer(RenderPlayerEvent.Post event) {
+        RiflePose.resetScale(event.getRenderer().getModel());
     }
 
     @SubscribeEvent

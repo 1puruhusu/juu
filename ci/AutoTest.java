@@ -94,7 +94,38 @@ public final class AutoTest {
             shot(mc, "10_run_fire.png"); }
         if (t == 528) { mc.options.keyAttack.setDown(false); mc.options.keyUp.setDown(false);
             report(mc, "after_run_fire"); }
-        if (t == 545) { System.out.println("AUTOTEST done"); mc.stop(); }
+        // 装填の各段階
+        if (t == 545) KeyMapping.click(ClientSetup.RELOAD.getKey());
+        if (t == 551) shot(mc, "11_reload_a.png");
+        if (t == 558) shot(mc, "12_reload_b.png");
+        if (t == 564) shot(mc, "13_reload_c.png");
+        if (t == 578) shot(mc, "14_reload_d.png");
+        // 3人称の横から（描画するモデルを回して撮る）
+        if (t == 600) { mc.player.setXRot(0F); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            sideView = true; }
+        if (t == 620) shot(mc, "15_third_side.png");
+        if (t == 622) mc.options.keyAttack.setDown(true);
+        if (t == 625) shot(mc, "16_third_fire.png");
+        if (t == 628) { mc.options.keyAttack.setDown(false); mc.options.keyUp.setDown(true); }
+        if (t == 640) mc.player.setSprinting(true);
+        if (t == 650) shot(mc, "17_third_run.png");
+        if (t == 655) { mc.options.keyUp.setDown(false); sideView = false;
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); }
+        if (t == 670) { System.out.println("AUTOTEST done"); mc.stop(); }
+    }
+
+    private static boolean sideView;
+
+    @SubscribeEvent
+    public static void turn(net.minecraftforge.client.event.RenderPlayerEvent.Pre event) {
+        if (!sideView) return;
+        event.getPoseStack().pushPose();
+        event.getPoseStack().mulPose(com.mojang.math.Axis.YP.rotationDegrees(90F));
+    }
+
+    @SubscribeEvent
+    public static void unturn(net.minecraftforge.client.event.RenderPlayerEvent.Post event) {
+        if (sideView) event.getPoseStack().popPose();
     }
 
     private static void checkSounds(Minecraft mc) {

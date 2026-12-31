@@ -85,8 +85,14 @@
     }
   },
   "children": {
-    "gun": {
+    "rifle_body": {
       "parent": "juu:item/rifle_body"
+    },
+    "rifle_mag": {
+      "parent": "juu:item/rifle_mag"
+    },
+    "rifle_bolt_back": {
+      "parent": "juu:item/rifle_bolt_back"
     },
     "flash": {
       "textures": {
