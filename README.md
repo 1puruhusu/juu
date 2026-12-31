@@ -16,6 +16,10 @@ Minecraft 1.20.1 / Forge 47.4.28。地形MODとは独立して動き、後で統
 銃声・閃光・反動は引き金と同時に出ます。命中は白、頭部命中は黄、撃破は赤の印で知らせます（撃破は無音）。
 銃声は [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library)（CC0）の録音、ほかの効果音は `tools/gen_assets.py` の合成音です（要 numpy と ffmpeg）。
 
+## カメラの演出
+横移動や振り向きで画面が傾き、前進・落下で少し前後に傾き、着地で沈みます。覗いている間は傾き（ロール）だけにするので、狙いはずれません。
+`config/juu-client.toml` の `cameraMotion`（オン/オフ）と `cameraStrength`（強さ 0〜2）で変えられます。
+
 ## 小銃モデル
 `tools/build_rifle.py` が Blender(`pip install bpy`)でメッシュを作り、角の擦れと影をテクスチャに焼き込みます。
 

@@ -41,6 +41,10 @@ public final class ClientEvents {
     private static boolean triggerHeld;
     private static float pendingPitch, pendingYaw, recover;
 
+    static float aim(float partial) {
+        return Mth.lerp(partial, aimO, aim);
+    }
+
     private static boolean holdingRifle(LocalPlayer player) {
         return player != null && player.getMainHandItem().getItem() instanceof RifleItem;
     }
@@ -95,6 +99,7 @@ public final class ClientEvents {
             cooldown = RifleItem.FIRE_INTERVAL;
             shotQueued = false;
             Feedback.onShot(player);
+            CameraMotion.onShot(player);
         } else if (pressed && ready && !loaded) {
             if (!player.getAbilities().instabuild && RifleItem.reserve(player) == 0) {
                 Feedback.play(Juu.DRY.get(), 1F);
@@ -170,17 +175,27 @@ public final class ClientEvents {
         RiflePose.resetScale(event.getRenderer().getModel());
     }
 
-    /** 振り向いたときに銃が遅れて付いてくる揺れ（標準の手の動き）を、構えている分だけ打ち消す。 */
+    /** 構え中に残す揺れの割合（歩行、振り向きの遅れ）。 */
+    private static final float WALK_SWAY = 0.2F;
+    private static final float TURN_SWAY = 0.3F;
+
+    /** 標準の手の揺れを構えている分だけ弱める。歩行の揺れは一度止めて、小さくして足し直す。 */
     private static void steady(PoseStack pose, LocalPlayer player, float partial, float a) {
         float x = (player.getViewXRot(partial) - Mth.lerp(partial, player.xBobO, player.xBob)) * 0.1F;
         float y = (player.getViewYRot(partial) - Mth.lerp(partial, player.yBobO, player.yBob)) * 0.1F;
-        pose.mulPose(Axis.YP.rotationDegrees(-y * a));
-        pose.mulPose(Axis.XP.rotationDegrees(-x * a));
+        float cut = a * (1F - TURN_SWAY);
+        pose.mulPose(Axis.YP.rotationDegrees(-y * cut));
+        pose.mulPose(Axis.XP.rotationDegrees(-x * cut));
+        if (bobbingOff) {
+            float walk = -(player.walkDist + (player.walkDist - player.walkDistO) * partial) * (float) Math.PI;
+            float amount = Mth.lerp(partial, player.oBob, player.bob) * WALK_SWAY;
+            pose.translate(Mth.sin(walk) * amount * 0.5F, -Math.abs(Mth.cos(walk) * amount), 0F);
+        }
     }
 
     private static boolean bobbingOff;
 
-    /** 構えている間は歩行の揺れを止める。設定はそのフレームの描画の間だけ変えて、すぐ戻す。 */
+    /** 構えている間は画面の歩行の揺れを止める（銃の小さな揺れは steady で足す）。設定はそのフレームの描画の間だけ変えて、すぐ戻す。 */
     @SubscribeEvent
     public static void onRenderTick(TickEvent.RenderTickEvent event) {
         Minecraft mc = Minecraft.getInstance();

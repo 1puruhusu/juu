@@ -130,7 +130,16 @@ public final class AutoTest {
         if (t == 718) System.out.println("AUTOTEST walking bob=" + mc.player.bob
                 + " bobSetting=" + mc.options.bobView().get());
         if (t == 720) { mc.options.keyUse.setDown(false); mc.options.keyUp.setDown(false); }
-        if (t == 730) { System.out.println("AUTOTEST done"); mc.stop(); }
+        // カメラ演出: 右に歩く、振り向く、覗きながら歩く
+        if (t == 725) mc.options.keyRight.setDown(true);
+        if (t == 745) { System.out.println("AUTOTEST camera strafe " + CameraMotion.state()); shot(mc, "24_strafe.png"); }
+        if (t == 746) mc.options.keyRight.setDown(false);
+        if (t > 750 && t < 765) mc.player.setYRot(mc.player.getYRot() + 6F);
+        if (t == 763) System.out.println("AUTOTEST camera turn " + CameraMotion.state());
+        if (t == 770) { mc.options.keyUse.setDown(true); mc.options.keyUp.setDown(true); }
+        if (t == 790) System.out.println("AUTOTEST camera aimwalk " + CameraMotion.state());
+        if (t == 792) { mc.options.keyUse.setDown(false); mc.options.keyUp.setDown(false); }
+        if (t == 800) { System.out.println("AUTOTEST done"); mc.stop(); }
     }
 
     private static boolean sideView;
