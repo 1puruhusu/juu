@@ -60,6 +60,10 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void overlays(RegisterGuiOverlaysEvent event) {
+        event.registerAboveAll("muzzle_light", (gui, graphics, partialTick, width, height) -> {
+            int alpha = (int) (Fx.screenLight() * 255F);
+            if (alpha > 0) graphics.fill(0, 0, width, height, alpha << 24 | 0xFFB050);
+        });
         event.registerAboveAll("scope", (gui, graphics, partialTick, width, height) -> {
             if (ClientEvents.scoped(partialTick)) Feedback.drawScope(graphics, width, height);
         });

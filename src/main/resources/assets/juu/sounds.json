@@ -71,5 +71,11 @@
     "sounds": [
       "juu:shotgun_shot"
     ]
+  },
+  "casing": {
+    "subtitle": "subtitles.juu.casing",
+    "sounds": [
+      "juu:casing"
+    ]
   }
 }

@@ -167,7 +167,41 @@ public final class AutoTest {
             if (u == 153) shot(mc, g + "_5_reload.png");
             if (u == 199) report(mc, g + " reloaded");
         }
-        if (t == 800 + 200 * guns.length) { System.out.println("AUTOTEST done"); mc.stop(); }
+        // 映像効果: 材質の違う壁と水面を撃つ
+        int f = t - (800 + 200 * guns.length);
+        if (f == 0) {
+            mc.player.setYRot(0F); mc.player.setXRot(0F);
+            run(server, "kill @e[type=!player]", "clear @p",
+                    "item replace entity @p hotbar.0 with juu:rifle{Ammo:30}", "give @p juu:rifle_round 64",
+                    "execute as @p at @s run tp @s 100.5 ~ 100.5 0 0");
+        }
+        if (f == 20) run(server, "execute at @p run fill ~-4 ~ ~6 ~-3 ~3 ~6 minecraft:stone_bricks",
+                "execute at @p run fill ~-2 ~ ~6 ~-1 ~3 ~6 minecraft:oak_planks",
+                "execute at @p run fill ~0 ~ ~6 ~1 ~3 ~6 minecraft:iron_block",
+                "execute at @p run fill ~2 ~ ~6 ~3 ~3 ~6 minecraft:dirt",
+                "execute at @p run fill ~4 ~ ~6 ~5 ~3 ~6 minecraft:white_concrete");
+        float[] yaws = {30F, 14F, -5F, -23F, -35F};
+        for (int i = 0; i < yaws.length; i++) {
+            int at = 60 + i * 30;
+            if (f == at - 5) { mc.player.setYRot(yaws[i]); mc.player.setXRot(2F); }
+            if (f == at) mc.options.keyAttack.setDown(true);
+            if (f == at + 8) shot(mc, "fx_" + i + "_fire.png");
+            if (f == at + 10) mc.options.keyAttack.setDown(false);
+            if (f == at + 14) shot(mc, "fx_" + i + "_after.png");
+        }
+        if (f == 220) { mc.player.setYRot(0F); mc.player.setXRot(5F); }
+        if (f == 250) { shot(mc, "fx_5_holes.png"); run(server, "time set midnight"); }
+        if (f == 290) mc.options.keyAttack.setDown(true);
+        if (f == 294) shot(mc, "fx_6_night.png");
+        if (f == 296) shot(mc, "fx_7_night.png");
+        if (f == 300) mc.options.keyAttack.setDown(false);
+        if (f == 310) { run(server, "time set noon", "execute at @p run fill ~-3 ~-1 ~3 ~3 ~-1 ~8 minecraft:water"); 
+            mc.player.setYRot(0F); mc.player.setXRot(18F); }
+        if (f == 340) mc.options.keyAttack.setDown(true);
+        if (f == 346) shot(mc, "fx_8_water.png");
+        if (f == 350) mc.options.keyAttack.setDown(false);
+        if (f == 360) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
+                + " holes=" + Fx.holes); System.out.println("AUTOTEST done"); mc.stop(); }
     }
 
     private static boolean sideView;
@@ -187,7 +221,7 @@ public final class AutoTest {
     private static void checkSounds(Minecraft mc) {
         for (String n : new String[]{"rifle_shot", "rifle_dry", "rifle_mode", "rifle_mag_out", "rifle_mag_in",
                 "rifle_bolt", "hit", "headshot", "kill",
-                "smg_shot", "sniper_shot", "shotgun_shot"}) {
+                "smg_shot", "sniper_shot", "shotgun_shot", "casing"}) {
             var events = mc.getSoundManager().getSoundEvent(new net.minecraft.resources.ResourceLocation(Juu.MODID, n));
             System.out.println("AUTOTEST sound " + n + " " + (events == null ? "MISSING" : "ok"));
         }

@@ -1,6 +1,9 @@
 package com.puruhusu.juu;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.api.distmarker.Dist;
@@ -16,7 +19,7 @@ import java.util.function.Supplier;
 
 /** クライアントからサーバーへの操作通知。 */
 public final class Network {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Juu.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -54,7 +57,34 @@ public final class Network {
         }
     }
 
+    /** 着弾の見た目。kind: 0=ブロック 1=生き物 2=水面 */
+    public record Impact(int kind, Vec3 pos, Vec3 dir, Direction face, BlockPos block) {
+        static void encode(Impact m, FriendlyByteBuf b) {
+            b.writeByte(m.kind);
+            b.writeDouble(m.pos.x);
+            b.writeDouble(m.pos.y);
+            b.writeDouble(m.pos.z);
+            b.writeFloat((float) m.dir.x);
+            b.writeFloat((float) m.dir.y);
+            b.writeFloat((float) m.dir.z);
+            b.writeEnum(m.face);
+            b.writeBlockPos(m.block);
+        }
+
+        static Impact decode(FriendlyByteBuf b) {
+            return new Impact(b.readByte(), new Vec3(b.readDouble(), b.readDouble(), b.readDouble()),
+                    new Vec3(b.readFloat(), b.readFloat(), b.readFloat()), b.readEnum(Direction.class), b.readBlockPos());
+        }
+    }
+
     static void register() {
+        CHANNEL.registerMessage(3, Impact.class, Impact::encode, Impact::decode,
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                            com.puruhusu.juu.client.Fx.impact(m.kind(), m.pos(), m.dir(), m.face(), m.block())));
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(2, HitMark.class, HitMark::encode, HitMark::decode,
                 (m, ctx) -> {
                     ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,

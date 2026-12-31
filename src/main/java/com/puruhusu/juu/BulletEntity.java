@@ -1,13 +1,9 @@
 package com.puruhusu.juu;
 
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -15,7 +11,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -80,12 +75,27 @@ public class BulletEntity extends Projectile implements IEntityAdditionalSpawnDa
         }
 
         HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+        if (!level().isClientSide && level().getFluidState(net.minecraft.core.BlockPos.containing(start)).isEmpty()) {
+            // 水面に入ったら水しぶきを上げて、そこで止める
+            BlockHitResult water = level().clip(new net.minecraft.world.level.ClipContext(start,
+                    hit.getType() == HitResult.Type.MISS ? end : hit.getLocation(),
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.ANY, this));
+            if (water.getType() != HitResult.Type.MISS
+                    && !level().getFluidState(water.getBlockPos()).isEmpty()) {
+                effect(2, water.getLocation(), net.minecraft.core.Direction.UP, water.getBlockPos());
+                discard();
+                return;
+            }
+        }
         if (hit.getType() != HitResult.Type.MISS) {
             if (!level().isClientSide) {
                 if (hit instanceof EntityHitResult e) {
                     damage(e.getEntity(), start, end);
+                    Vec3 at = e.getEntity().getBoundingBox().inflate(0.05).clip(start, end).orElse(e.getLocation());
+                    effect(1, at, net.minecraft.core.Direction.UP, e.getEntity().blockPosition());
                 } else if (hit instanceof BlockHitResult b) {
-                    impact(b);
+                    effect(0, b.getLocation(), b.getDirection(), b.getBlockPos());
                 }
             }
             discard();
@@ -114,14 +124,11 @@ public class BulletEntity extends Projectile implements IEntityAdditionalSpawnDa
         }
     }
 
-    private void impact(BlockHitResult hit) {
-        ServerLevel level = (ServerLevel) level();
-        BlockState state = level.getBlockState(hit.getBlockPos());
-        Vec3 p = hit.getLocation();
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state),
-                p.x, p.y, p.z, 8, 0.05, 0.05, 0.05, 0.1);
-        level.playSound(null, p.x, p.y, p.z, state.getSoundType().getHitSound(),
-                SoundSource.BLOCKS, 1.0F, 1.2F);
+    /** 近くのプレイヤーに着弾の見た目を送る（描くのはクライアント）。 */
+    private void effect(int kind, Vec3 p, net.minecraft.core.Direction face, net.minecraft.core.BlockPos block) {
+        Vec3 dir = getDeltaMovement().normalize();
+        Network.CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
+                p.x, p.y, p.z, 128, level().dimension())), new Network.Impact(kind, p, dir, face, block));
     }
 
     @Override

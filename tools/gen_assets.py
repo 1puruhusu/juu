@@ -67,9 +67,12 @@ for name, src, af in (
                     '-af', af + ',alimiter=limit=0.95', '-c:a', 'libvorbis', '-q:a', '4', '-bitexact',
                     A + f'sounds/{name}.ogg'], check=True)
 
+# 薬莢が落ちる音
+save('casing', tone(5200, 0.18, 0.035) + tone(7400, 0.12, 0.02, 0.012, 0.18) * 0.6 + noise(0.18, 4000, 11000, 0.006) * 0.3, 0.4)
+
 KEYS = ['rifle_shot', 'rifle_dry', 'rifle_mode', 'rifle_mag_out', 'rifle_mag_in', 'rifle_bolt',
         'hit', 'headshot', 'kill',
-        'smg_shot', 'sniper_shot', 'shotgun_shot']
+        'smg_shot', 'sniper_shot', 'shotgun_shot', 'casing']
 json.dump({k: {'subtitle': 'subtitles.juu.' + k,
                'sounds': ['juu:' + k + s for s in (('1', '2') if k == 'rifle_shot' else ('',))]}
            for k in KEYS}, open(A + 'sounds.json', 'w'), indent=2)
@@ -90,6 +93,40 @@ for y in range(16):
         if r < 1:
             px[y, x] = (255, 250, 220, 255) if r < .4 else (255, 190, 70, 255) if r < .7 else (240, 120, 30, 255)
 png(A + 'textures/item/flash.png', px)
+
+# 映像効果のテクスチャ
+def texture(name, rgb, a):
+    px = np.zeros(a.shape + (4,), np.uint8)
+    px[..., :3] = rgb; px[..., 3] = np.clip(a * 255, 0, 255).astype(np.uint8)
+    png(A + f'textures/particle/{name}.png', px)
+def cloud(seed, n=64):
+    r = np.random.default_rng(seed); yy, xx = (np.mgrid[0:n, 0:n] - (n - 1) / 2) / (n / 2)
+    f = np.fft.fft2(r.standard_normal((n, n)))
+    k = np.hypot(np.fft.fftfreq(n)[:, None], np.fft.fftfreq(n)[None, :]); k[0, 0] = 1
+    v = np.fft.ifft2(f / k ** 1.8).real; v = (v - v.min()) / (v.max() - v.min())
+    edge = np.clip(1 - np.hypot(xx, yy), 0, 1)
+    return np.clip(edge ** 0.9 * (v * 2.2 - 0.25), 0, 1), v
+for i in range(4):
+    a, v = cloud(10 + i)
+    texture(f'smoke_{i}', (170 + 85 * v)[..., None].astype(np.uint8).repeat(3, 2), a)
+def disc(n=16):
+    yy, xx = (np.mgrid[0:n, 0:n] - (n - 1) / 2) / (n / 2)
+    return np.hypot(xx, yy), np.arctan2(yy, xx)
+d, _ = disc()
+texture('spark', np.full((16, 16, 3), 255, np.uint8), np.clip(1.6 - 1.6 * d, 0, 1))
+texture('brass', np.full((16, 16, 3), 255, np.uint8), np.ones((16, 16)))
+for i in range(3):
+    r = np.random.default_rng(20 + i); d, th = disc(32)
+    wob = d * (1 + 0.18 * np.sin(3 * th + r.random() * 6) + 0.12 * np.sin(7 * th + r.random() * 6))
+    crack = (np.abs(np.sin(2.5 * th + r.random() * 6)) < 0.12) & (d < 0.95) & (d > 0.3)
+    a = np.where(wob < 0.34, 0.97, np.where(wob < 0.55, 0.65, np.clip((0.95 - wob) * 0.7, 0, 1)))
+    a = np.maximum(a, crack * 0.55 * (1 - d))
+    g = np.where(wob < 0.34, 8, np.where(wob < 0.55, 45, 75))
+    texture(f'hole_{i}', g[..., None].astype(np.uint8).repeat(3, 2), a)
+os.makedirs(A + 'particles', exist_ok=True)
+for name, tex in (('smoke', [f'smoke_{i}' for i in range(4)]), ('spark', ['spark']), ('casing', ['brass']),
+                  ('hole', [f'hole_{i}' for i in range(3)])):
+    json.dump({'textures': ['juu:' + t for t in tex]}, open(A + f'particles/{name}.json', 'w'))
 
 # モデル定義。本体のメッシュは tools/build_rifle.py が作る
 def write(n, m):
@@ -143,9 +180,9 @@ for name, top, body, width, height in (('rifle_round', (190, 120, 70), (212, 170
     png(A + f'textures/item/{name}.png', px)
     write(name, {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'juu:item/{name}'}})
 
-for lang, vals in (('ja_jp', ['銃声', '空撃ち', '射撃モード切替', '弾倉を外す', '弾倉を入れる', '遊底を引く', '命中', '頭部命中', '撃破', '銃声', '銃声', '銃声']),
+for lang, vals in (('ja_jp', ['銃声', '空撃ち', '射撃モード切替', '弾倉を外す', '弾倉を入れる', '遊底を引く', '命中', '頭部命中', '撃破', '銃声', '銃声', '銃声', '薬莢が落ちる']),
                    ('en_us', ['Gunshot', 'Dry fire', 'Fire mode switched', 'Magazine removed', 'Magazine inserted',
-                              'Bolt racked', 'Hit', 'Headshot', 'Kill', 'Gunshot', 'Gunshot', 'Gunshot'])):
+                              'Bolt racked', 'Hit', 'Headshot', 'Kill', 'Gunshot', 'Gunshot', 'Gunshot', 'Casing drops'])):
     p = A + f'lang/{lang}.json'
     d = json.load(open(p, encoding='utf-8'))
     d.update({'subtitles.juu.' + k: v for k, v in zip(KEYS, vals)})

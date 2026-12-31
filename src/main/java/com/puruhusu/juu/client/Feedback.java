@@ -44,6 +44,8 @@ public final class Feedback {
         GunType type = ClientEvents.held();
         cycleType = type;
         cycle = type.manualAction() ? type.interval : 0;
+        Fx.muzzle(player, type);
+        if (!type.manualAction()) Fx.eject(player, type);
         play(Juu.shot(type), 0.96F + player.getRandom().nextFloat() * 0.08F);
     }
 
@@ -62,7 +64,11 @@ public final class Feedback {
 
     static void tick(LocalPlayer player) {
         if (cycle > 0 && ClientEvents.held() != cycleType) cycle = 0;
-        if (cycle > 0 && cycle-- == cycleType.interval * 3 / 5) play(Juu.BOLT.get(), cycleType == GunType.SHOTGUN ? 0.8F : 1F);
+        if (cycle > 0 && cycle-- == cycleType.interval * 3 / 5) {
+            play(Juu.BOLT.get(), cycleType == GunType.SHOTGUN ? 0.8F : 1F);
+            Fx.eject(player, cycleType);
+        }
+        Fx.tick(player);
         if (flash > 0) flash--;
         kickO = kick;
         if (kick > 0) kick--;

@@ -1,5 +1,7 @@
 package com.puruhusu.juu;
 
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -43,6 +45,19 @@ public class Juu {
     public static final RegistryObject<SoundEvent> HIT = sound("hit");
     public static final RegistryObject<SoundEvent> HEADSHOT = sound("headshot");
     public static final RegistryObject<SoundEvent> KILL = sound("kill");
+
+    public static final RegistryObject<SoundEvent> CASING = sound("casing");
+
+    private static final DeferredRegister<ParticleType<?>> PARTICLES =
+            DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, MODID);
+    public static final RegistryObject<SimpleParticleType> FX_SMOKE = particle("smoke");
+    public static final RegistryObject<SimpleParticleType> FX_SPARK = particle("spark");
+    public static final RegistryObject<SimpleParticleType> FX_CASING = particle("casing");
+    public static final RegistryObject<SimpleParticleType> FX_HOLE = particle("hole");
+
+    private static RegistryObject<SimpleParticleType> particle(String name) {
+        return PARTICLES.register(name, () -> new SimpleParticleType(true));
+    }
 
     private static RegistryObject<SoundEvent> sound(String name) {
         return SOUNDS.register(name,
@@ -106,6 +121,7 @@ public class Juu {
         ENTITIES.register(bus);
         TABS.register(bus);
         SOUNDS.register(bus);
+        PARTICLES.register(bus);
         Network.register();
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
     }
