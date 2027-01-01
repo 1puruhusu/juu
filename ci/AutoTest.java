@@ -234,7 +234,8 @@ public final class AutoTest {
         }));
         parkour(mc, server, f - 430);
         animations(mc, server, f - 650);
-        if (f == 430 + 520) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
+        gear(mc, server, f - 950);
+        if (f == 430 + 520 + 300) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
                 + " holes=" + Fx.holes); System.out.println("AUTOTEST done"); mc.stop(); }
     }
 
@@ -325,6 +326,51 @@ public final class AutoTest {
         if (p == 285) { o.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
             System.out.println("AUTOTEST anim dodges=" + ParkourClient.dodges + " climbs=" + ParkourClient.climbs
                     + " walljumps=" + ParkourClient.walljumps); }
+    }
+
+    /** 装備: 着た見た目、暗視、双眼鏡、GPS、背嚢、道具の効果。 */
+    private static void gear(Minecraft mc, net.minecraft.server.MinecraftServer server, int p) {
+        if (p < 0 || p > 270) return;
+        var o = mc.options;
+        if (p == 0) run(server, "kill @e[type=!player]", "clear @p", "effect clear @p", "tp @p 210.5 -60 205.5 0 5",
+                "item replace entity @p armor.head with juu:helmet", "item replace entity @p armor.chest with juu:plate_vest",
+                "item replace entity @p armor.legs with juu:combat_pants",
+                "item replace entity @p armor.feet with juu:combat_boots", "item replace entity @p hotbar.0 with juu:gps",
+                "item replace entity @p hotbar.1 with juu:night_vision", "item replace entity @p hotbar.2 with juu:binoculars",
+                "item replace entity @p hotbar.3 with juu:backpack", "item replace entity @p hotbar.4 with juu:first_aid_kit",
+                "item replace entity @p hotbar.5 with juu:canteen", "item replace entity @p hotbar.6 with juu:ration",
+                "item replace entity @p hotbar.7 with juu:sleeping_bag",
+                "item replace entity @p hotbar.8 with juu:entrenching_tool");
+        if (p == 20) { o.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); mc.player.getInventory().selected = 8; }
+        if (p == 35) shot(mc, "gear_1_front.png");
+        if (p == 36) o.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        if (p == 45) shot(mc, "gear_2_back.png");
+        if (p == 46) { o.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.player.getInventory().selected = 0;
+            run(server, "time set midnight"); }
+        if (p == 55) o.keyUse.setDown(true);
+        if (p == 57) o.keyUse.setDown(false);
+        if (p == 75) shot(mc, "gear_3_night_off.png");
+        if (p == 76) KeyMapping.click(GearClient.NVG_KEY.getKey());
+        if (p == 95) shot(mc, "gear_4_night_on.png");
+        if (p == 96) o.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        if (p == 105) shot(mc, "gear_5_goggles.png");
+        if (p == 106) { KeyMapping.click(GearClient.NVG_KEY.getKey()); o.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            run(server, "time set noon"); mc.player.getInventory().selected = 2; }
+        if (p == 115) o.keyUse.setDown(true);
+        if (p == 135) shot(mc, "gear_6_binoculars.png");
+        if (p == 136) { o.keyUse.setDown(false); mc.player.getInventory().selected = 3; }
+        if (p == 145) o.keyUse.setDown(true);
+        if (p == 147) o.keyUse.setDown(false);
+        if (p == 160) { shot(mc, "gear_7_backpack.png"); }
+        if (p == 162 && mc.screen != null) mc.player.closeContainer();
+        if (p == 165) { mc.player.getInventory().selected = 4; run(server, "damage @p 14 minecraft:generic"); }
+        if (p == 175) { say(mc, "aid before"); o.keyUse.setDown(true); }
+        if (p == 245) { o.keyUse.setDown(false); say(mc, "aid after");
+            System.out.println("AUTOTEST gear armor=" + mc.player.getArmorValue()); }
+        if (p == 250) { mc.player.getInventory().selected = 7; run(server, "time set midnight"); }
+        if (p == 258) o.keyUse.setDown(true);
+        if (p == 260) o.keyUse.setDown(false);
+        if (p == 268) System.out.println("AUTOTEST gear daytime=" + (mc.level.getDayTime() % 24000));
     }
 
     private static void say(Minecraft mc, String label) {

@@ -122,6 +122,7 @@ public class Juu {
         TABS.register(bus);
         SOUNDS.register(bus);
         PARTICLES.register(bus);
+        com.puruhusu.juu.gear.Gear.register(bus);
         Network.register();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, NoInvulnerability.SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
