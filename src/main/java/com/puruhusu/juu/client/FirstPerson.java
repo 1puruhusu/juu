@@ -133,7 +133,7 @@ final class FirstPerson {
     }
 
     /** プレイヤーの腕を、手の位置から肘の方向へ向けて描く。 */
-    private static void arm(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
+    static void arm(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
                             int side, boolean main, Vector3f hand, Vector3f elbow) {
         PlayerRenderer renderer = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher()
                 .<AbstractClientPlayer>getRenderer(player);

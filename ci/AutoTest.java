@@ -233,7 +233,8 @@ public final class AutoTest {
                     + ((net.minecraft.world.entity.LivingEntity) e).getHealth());
         }));
         parkour(mc, server, f - 430);
-        if (f == 430 + 220) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
+        animations(mc, server, f - 650);
+        if (f == 430 + 520) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
                 + " holes=" + Fx.holes); System.out.println("AUTOTEST done"); mc.stop(); }
     }
 
@@ -294,6 +295,36 @@ public final class AutoTest {
         if (p == 183) { say(mc, "walljump after"); o.keyJump.setDown(false); }
         if (p == 200) System.out.println("AUTOTEST parkour dodges=" + ParkourClient.dodges + " climbs="
                 + ParkourClient.climbs + " walljumps=" + ParkourClient.walljumps);
+    }
+
+    /** 動きの途中を、一人称と3人称の後ろから撮る。 */
+    private static void animations(Minecraft mc, net.minecraft.server.MinecraftServer server, int p) {
+        if (p < 0 || p > 290) return;
+        var o = mc.options;
+        for (int view = 0; view < 2; view++) {
+            int b = view * 140;
+            String v = view == 0 ? "fp" : "tp";
+            if (p == b) { o.setCameraType(view == 0 ? net.minecraft.client.CameraType.FIRST_PERSON
+                    : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                run(server, "clear @p", "tp @p 210.5 -60 205.5 0 10"); }
+            if (p == b + 20 || p == b + 23) o.keyLeft.setDown(true);
+            if (p == b + 21 || p == b + 24) o.keyLeft.setDown(false);
+            if (p == b + 27) shot(mc, "anim_" + v + "_1_dodge.png");
+            if (p == b + 45) run(server, "tp @p 215.5 -60 212.0 0 10");
+            if (p == b + 60) { o.keyUp.setDown(true); o.keyJump.setDown(true); }
+            if (p == b + 65) shot(mc, "anim_" + v + "_2_climb.png");
+            if (p == b + 69) shot(mc, "anim_" + v + "_3_climb.png");
+            if (p == b + 85) { o.keyUp.setDown(false); o.keyJump.setDown(false);
+                run(server, "tp @p 222.5 -60 221.5 0 10"); }
+            if (p == b + 100) o.keyJump.setDown(true);
+            if (p == b + 102) o.keyJump.setDown(false);
+            if (p == b + 105) o.keyJump.setDown(true);
+            if (p == b + 108) o.keyJump.setDown(false);
+            if (p == b + 110) shot(mc, "anim_" + v + "_4_kick.png");
+        }
+        if (p == 285) { o.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            System.out.println("AUTOTEST anim dodges=" + ParkourClient.dodges + " climbs=" + ParkourClient.climbs
+                    + " walljumps=" + ParkourClient.walljumps); }
     }
 
     private static void say(Minecraft mc, String label) {

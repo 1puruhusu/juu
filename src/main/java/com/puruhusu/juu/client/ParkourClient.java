@@ -54,6 +54,7 @@ public final class ParkourClient {
             dirWas[i] = down;
         }
         if (dodgeWait > 0) dodgeWait--;
+        ParkourAnim.tick();
 
         boolean able = ClientConfig.PARKOUR.get() && mc.screen == null && player.isAlive() && !player.isSpectator()
                 && !player.getAbilities().flying && !player.isPassenger() && !player.isInWater()
@@ -90,6 +91,8 @@ public final class ParkourClient {
             player.setDeltaMovement(dir.x * 0.85, 0.2, dir.z * 0.85);
             dodgeWait = 20;
             dodges++;
+            ParkourAnim.start(ParkourAnim.Kind.DODGE, tapped == 0 ? 1 : tapped == 1 ? -1 : 0,
+                    tapped == 2 ? -1 : tapped == 3 ? 1 : 0);
             return;
         }
 
@@ -101,6 +104,7 @@ public final class ParkourClient {
                 climbY = player.getY() + top;
                 climbDir = forward;
                 climbs++;
+                ParkourAnim.start(ParkourAnim.Kind.CLIMB, 1, 0);
                 send(Parkour.GRAB);
                 step(player);
                 return;
@@ -117,6 +121,7 @@ public final class ParkourClient {
                     lastWall = d;
                     wallJumps++;
                     walljumps++;
+                    ParkourAnim.start(ParkourAnim.Kind.KICK, 0, 0);
                     send(Parkour.GRAB);
                     step(player);
                     break;

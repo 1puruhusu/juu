@@ -38,7 +38,7 @@ jobs:
           find build/libs -name '*.jar' ! -name '*-sources.jar' -exec cp {} out/ \; 2>/dev/null || true
           cp run/screenshots/*.png out/ 2>/dev/null || true
           grep -E 'AUTOTEST|Unable to|Missing|missing|ERROR|Exception|Caused by|FAILED|error:|juu|^\s+at com\.puruhusu' client.log | head -400 > out/summary.log || true
-          grep -rhE 'spawnInvulnerableTime' build/createSrgToMcp build/createMcpToSrg 2>/dev/null | sed 's/^/SRG /' >> out/summary.log || true
+          grep -rhE 'spawnInvulnerableTime|LivingEntityRenderer/model$|f_115290_' build/createSrgToMcp build/createMcpToSrg 2>/dev/null | sed 's/^/SRG /' >> out/summary.log || true
           tail -200 client.log > out/tail.log || true
           cd out
           git init -q -b ci-results
