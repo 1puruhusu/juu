@@ -15,7 +15,7 @@ public final class ClientConfig {
         CAMERA_MOTION = b.comment("移動や振り向きに合わせてカメラを傾ける").define("cameraMotion", true);
         CAMERA_STRENGTH = b.comment("カメラ演出の強さ").defineInRange("cameraStrength", 1.0, 0.0, 2.0);
         EFFECTS = b.comment("薬莢・煙・着弾・弾痕などの映像効果").define("effects", true);
-        PARKOUR = b.comment("スライディングや壁走りなどのパルクール動作").define("parkour", true);
+        PARKOUR = b.comment("緊急回避・よじ登り・壁蹴り").define("parkour", true);
         SPEC = b.build();
     }
 }

@@ -4,34 +4,33 @@ import com.puruhusu.juu.ClientConfig;
 import com.puruhusu.juu.Juu;
 import com.puruhusu.juu.Network;
 import com.puruhusu.juu.Parkour;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Pose;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** スライディング、緊急回避、壁走り、壁蹴り、よじ登り、受け身。 */
+/** 緊急回避、壁蹴り、よじ登り。 */
 @Mod.EventBusSubscriber(modid = Juu.MODID, value = Dist.CLIENT)
 public final class ParkourClient {
-    private static final int SLIDE_TICKS = 14, WALLRUN_TICKS = 24;
+    /** 同じ方向キーをこの tick 以内に2回押すと緊急回避。 */
+    private static final int DOUBLE_TAP = 7;
 
-    private static boolean jumpWas, sneakWas, dodgeWas;
-    private static int slide, slideWait, dodgeWait, rollArmed, climb, wallRun, wallJumps, rollAnim, airTicks;
-    private static Vec3 slideDir = Vec3.ZERO, climbDir = Vec3.ZERO;
-    private static double climbY, lastFall;
+    private static boolean jumpWas;
+    private static final boolean[] dirWas = new boolean[4];
+    private static final int[] tapLeft = new int[4];
+    private static int dodgeWait, climb, wallJumps, airTicks;
+    private static Vec3 climbDir = Vec3.ZERO;
+    private static double climbY;
     private static Direction lastWall;
-    private static float lean, leanO, leanTarget;
     /** テストで参照する、各動作の回数。 */
-    static int slides, dodges, climbs, wallRuns, walljumps, rolls;
+    static int dodges, climbs, walljumps;
 
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
@@ -39,39 +38,37 @@ public final class ParkourClient {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.isPaused()) return;
-        boolean jump = mc.options.keyJump.isDown(), sneak = mc.options.keyShift.isDown();
-        boolean dodge = ClientSetup.DODGE.isDown();
-        boolean jumped = jump && !jumpWas, sneaked = sneak && !sneakWas, dodged = dodge && !dodgeWas;
+        boolean jump = mc.options.keyJump.isDown();
+        boolean jumped = jump && !jumpWas;
         jumpWas = jump;
-        sneakWas = sneak;
-        dodgeWas = dodge;
-
-        leanO = lean;
-        lean += (leanTarget - lean) * 0.25F;
-        leanTarget = 0F;
-        if (rollAnim > 0) rollAnim--;
-        if (slideWait > 0) slideWait--;
+        // 方向キーの二度押し（前・後・左・右）
+        KeyMapping[] keys = {mc.options.keyUp, mc.options.keyDown, mc.options.keyLeft, mc.options.keyRight};
+        int tapped = -1;
+        for (int i = 0; i < keys.length; i++) {
+            boolean down = keys[i].isDown() && mc.screen == null;
+            if (tapLeft[i] > 0) tapLeft[i]--;
+            if (down && !dirWas[i]) {
+                if (tapLeft[i] > 0) tapped = i;
+                tapLeft[i] = tapped == i ? 0 : DOUBLE_TAP;
+            }
+            dirWas[i] = down;
+        }
         if (dodgeWait > 0) dodgeWait--;
-        if (rollArmed > 0) rollArmed--;
 
         boolean able = ClientConfig.PARKOUR.get() && mc.screen == null && player.isAlive() && !player.isSpectator()
                 && !player.getAbilities().flying && !player.isPassenger() && !player.isInWater()
                 && !player.isInLava() && !player.onClimbable() && !player.isFallFlying();
         if (!able) {
-            endSlide(player);
             climb = 0;
             return;
         }
 
         if (player.onGround()) {
             wallJumps = 0;
-            wallRun = 0;
             lastWall = null;
-            if (airTicks > 3 && rollArmed > 0 && lastFall > 2.5) land(player);
             airTicks = 0;
         } else {
             airTicks++;
-            lastFall = player.fallDistance;
         }
 
         Vec3 forward = Vec3.directionFromRotation(0F, player.getYRot());
@@ -82,33 +79,18 @@ public final class ParkourClient {
             climbTick(player);
             return;
         }
-        if (slide > 0) {
-            slideTick(player, jumped);
-            return;
-        }
-
-        // 緊急回避: 入力している方向（なければ後ろ）へ短く跳ぶ
-        if (dodged && dodgeWait == 0 && player.onGround()) {
-            Vec3 dir = forward.scale(Math.signum(ahead)).add(right.scale(-Math.signum(player.input.leftImpulse)));
-            dir = dir.lengthSqr() < 0.01 ? forward.scale(-1) : dir.normalize();
+        // 緊急回避: 二度押しした方向へ短く跳ぶ
+        if (tapped >= 0 && dodgeWait == 0 && player.onGround()) {
+            Vec3 dir = switch (tapped) {
+                case 0 -> forward;
+                case 1 -> forward.scale(-1);
+                case 2 -> right.scale(-1);
+                default -> right;
+            };
             player.setDeltaMovement(dir.x * 0.85, 0.2, dir.z * 0.85);
             dodgeWait = 20;
             dodges++;
             return;
-        }
-        // スライディング: 走っている最中にしゃがむ
-        if (sneaked && player.onGround() && player.isSprinting() && slideWait == 0) {
-            slide = SLIDE_TICKS;
-            slideDir = forward;
-            player.setForcedPose(Pose.SWIMMING);
-            send(Parkour.SLIDE_START);
-            slides++;
-            return;
-        }
-        // 受け身の構え: 落下中にしゃがむ
-        if (sneaked && !player.onGround() && player.fallDistance > 1.5F) {
-            rollArmed = 14;
-            send(Parkour.ROLL);
         }
 
         // よじ登り・乗り越え
@@ -126,20 +108,6 @@ public final class ParkourClient {
         }
 
         if (!player.onGround()) {
-            int side = wall(player, right) ? 1 : wall(player, right.scale(-1)) ? -1 : 0;
-            // 壁走り: 走って跳び、ジャンプを押したまま横の壁に沿う
-            if (side != 0 && jump && ahead > 0 && airTicks > 2 && wallRun < WALLRUN_TICKS
-                    && player.getDeltaMovement().y < 0.15 && player.getDeltaMovement().horizontalDistance() > 0.1) {
-                if (wallRun++ == 0) {
-                    wallRuns++;
-                    send(Parkour.GRAB);
-                }
-                if (wallRun % 5 == 1) step(player);
-                Vec3 into = right.scale(side * 0.06);
-                player.setDeltaMovement(forward.x * 0.3 + into.x, wallRun < 8 ? 0.03 : -0.04, forward.z * 0.3 + into.z);
-                leanTarget = -9F * side;
-                return;
-            }
             // 壁蹴り: 空中で壁に触れてジャンプ
             if (jumped && wallJumps < 3 && airTicks > 3) {
                 for (Direction d : Direction.Plane.HORIZONTAL) {
@@ -149,36 +117,12 @@ public final class ParkourClient {
                     lastWall = d;
                     wallJumps++;
                     walljumps++;
-                    wallRun = WALLRUN_TICKS;
                     send(Parkour.GRAB);
                     step(player);
                     break;
                 }
             }
         }
-    }
-
-    private static void slideTick(LocalPlayer player, boolean jumped) {
-        double speed = 0.62 * Math.pow(0.95, SLIDE_TICKS - slide);
-        Vec3 v = player.getDeltaMovement();
-        player.setDeltaMovement(slideDir.x * speed, v.y, slideDir.z * speed);
-        leanTarget = 4F;
-        if (slide % 3 == 0) dust(player, 2);
-        slide--;
-        if (jumped && player.onGround()) {   // ジャンプで勢いを残して抜ける
-            player.setDeltaMovement(slideDir.x * speed, 0.42, slideDir.z * speed);
-            endSlide(player);
-        } else if (slide == 0 || player.horizontalCollision) {
-            endSlide(player);
-        }
-    }
-
-    private static void endSlide(LocalPlayer player) {
-        if (player.getForcedPose() != Pose.SWIMMING) return;
-        slide = 0;
-        slideWait = 16;
-        player.setForcedPose(null);
-        send(Parkour.SLIDE_END);
     }
 
     private static void climbTick(LocalPlayer player) {
@@ -191,16 +135,6 @@ public final class ParkourClient {
         }
         player.resetFallDistance();
         if (climb == 0) send(Parkour.GRAB);
-    }
-
-    private static void land(LocalPlayer player) {
-        rollArmed = 0;
-        rollAnim = 10;
-        rolls++;
-        Vec3 f = Vec3.directionFromRotation(0F, player.getYRot());
-        player.setDeltaMovement(f.x * 0.45, player.getDeltaMovement().y, f.z * 0.45);
-        dust(player, 12);
-        step(player);
     }
 
     private static boolean wall(LocalPlayer player, Vec3 dir) {
@@ -225,30 +159,8 @@ public final class ParkourClient {
         player.playSound(SoundEvents.ARMOR_EQUIP_LEATHER, 0.7F, 0.9F + player.getRandom().nextFloat() * 0.3F);
     }
 
-    private static void dust(LocalPlayer player, int count) {
-        BlockState ground = player.level().getBlockState(player.getOnPos());
-        if (ground.isAir()) return;
-        for (int i = 0; i < count; i++) {
-            player.level().addParticle(new net.minecraft.core.particles.BlockParticleOption(
-                            net.minecraft.core.particles.ParticleTypes.BLOCK, ground),
-                    player.getX() + player.getRandom().nextGaussian() * 0.25, player.getY() + 0.1,
-                    player.getZ() + player.getRandom().nextGaussian() * 0.25, 0, 0.1, 0);
-        }
-    }
-
     private static void send(int action) {
         Network.CHANNEL.sendToServer(new Network.Move(action));
-    }
-
-    @SubscribeEvent
-    public static void camera(ViewportEvent.ComputeCameraAngles event) {
-        float partial = (float) event.getPartialTick();
-        float strength = ClientConfig.CAMERA_MOTION.get() ? ClientConfig.CAMERA_STRENGTH.get().floatValue() : 0F;
-        event.setRoll(event.getRoll() + Mth.lerp(partial, leanO, lean) * strength);
-        if (rollAnim > 0) {   // 受け身: 前へ沈んで戻る
-            float t = 1F - (rollAnim - partial) / 10F;
-            event.setPitch(event.getPitch() + Mth.sin(Mth.clamp(t, 0F, 1F) * Mth.PI) * 32F * strength);
-        }
     }
 
     private ParkourClient() {

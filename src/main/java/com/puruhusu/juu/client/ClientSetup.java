@@ -24,8 +24,6 @@ import org.lwjgl.glfw.GLFW;
 public final class ClientSetup {
     public static final KeyMapping RELOAD = new KeyMapping(
             "key.juu.reload", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.juu");
-    public static final KeyMapping DODGE = new KeyMapping(
-            "key.juu.dodge", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.juu");
     public static final KeyMapping MODE = new KeyMapping(
             "key.juu.mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.juu");
 
@@ -52,7 +50,6 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void keys(RegisterKeyMappingsEvent event) {
         event.register(RELOAD);
-        event.register(DODGE);
         event.register(MODE);
     }
 
