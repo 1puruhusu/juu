@@ -217,13 +217,23 @@ public final class AutoTest {
         // 無敵時間: 同じ tick に2回のダメージが両方入ること
         if (f == 414) run(server, "execute at @p run summon minecraft:husk ~3 ~ ~ {NoAI:1b,Tags:[\"iframe\"],Health:100f,"
                 + "Attributes:[{Name:\"generic.max_health\",Base:100}]}");
-        if (f == 416) run(server, "damage @e[tag=iframe,limit=1] 5 minecraft:generic",
-                "damage @e[tag=iframe,limit=1] 5 minecraft:generic");
+        if (f == 416) run(server, "damage @e[tag=iframe,limit=1] 5 minecraft:player_attack by @p",
+                "damage @e[tag=iframe,limit=1] 5 minecraft:player_attack by @p");
         if (f == 418) server.execute(() -> server.overworld().getAllEntities().forEach(e -> {
             if (e.getTags().contains("iframe")) System.out.println("AUTOTEST iframe mob health="
                     + ((net.minecraft.world.entity.LivingEntity) e).getHealth());
         }));
-        if (f == 420) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
+        // 相手のいないダメージは従来どおり（2回目は無効）
+        if (f == 414) run(server, "execute at @p run summon minecraft:husk ~-3 ~ ~ {NoAI:1b,Tags:[\"env\"],Health:100f,"
+                + "Attributes:[{Name:\"generic.max_health\",Base:100}]}");
+        if (f == 416) run(server, "damage @e[tag=env,limit=1] 5 minecraft:generic",
+                "damage @e[tag=env,limit=1] 5 minecraft:generic");
+        if (f == 418) server.execute(() -> server.overworld().getAllEntities().forEach(e -> {
+            if (e.getTags().contains("env")) System.out.println("AUTOTEST env mob health="
+                    + ((net.minecraft.world.entity.LivingEntity) e).getHealth());
+        }));
+        parkour(mc, server, f - 430);
+        if (f == 430 + 420) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
                 + " holes=" + Fx.holes); System.out.println("AUTOTEST done"); mc.stop(); }
     }
 
@@ -248,6 +258,58 @@ public final class AutoTest {
             var events = mc.getSoundManager().getSoundEvent(new net.minecraft.resources.ResourceLocation(Juu.MODID, n));
             System.out.println("AUTOTEST sound " + n + " " + (events == null ? "MISSING" : "ok"));
         }
+    }
+
+    /** パルクール: 南(+Z)向きで、各動作の前後の位置と回数を記録する。 */
+    private static void parkour(Minecraft mc, net.minecraft.server.MinecraftServer server, int p) {
+        if (p < 0 || p > 410) return;
+        var o = mc.options;
+        if (p == 0) run(server, "kill @e[type=!player]", "clear @p", "effect clear @p",
+                "fill 200 -61 200 230 -61 260 minecraft:stone", "fill 200 -60 200 230 -50 260 minecraft:air",
+                "tp @p 205.5 -60 202.5 0 0");
+        if (p == 20) { o.keyUp.setDown(true); o.keySprint.setDown(true); }
+        if (p == 35) { say(mc, "slide before"); o.keyShift.setDown(true); }
+        if (p == 40) { say(mc, "slide mid"); shot(mc, "pk_1_slide.png"); }
+        if (p == 55) { say(mc, "slide after"); o.keyShift.setDown(false); o.keyUp.setDown(false); o.keySprint.setDown(false); }
+        if (p == 70) { run(server, "tp @p 210.5 -60 210.5 0 0"); }
+        if (p == 85) { say(mc, "dodge before"); ClientSetup.DODGE.setDown(true); }
+        if (p == 87) ClientSetup.DODGE.setDown(false);
+        if (p == 100) say(mc, "dodge after");
+        // 2段の壁をよじ登る
+        if (p == 110) run(server, "fill 213 -60 213 217 -59 216 minecraft:bricks", "tp @p 215.5 -60 212.0 0 0");
+        if (p == 125) { say(mc, "climb before"); o.keyUp.setDown(true); o.keyJump.setDown(true); }
+        if (p == 132) shot(mc, "pk_2_climb.png");
+        if (p == 148) { say(mc, "climb after"); o.keyUp.setDown(false); o.keyJump.setDown(false); }
+        // 壁蹴り
+        if (p == 160) run(server, "fill 220 -60 222 224 -52 222 minecraft:bricks", "tp @p 222.5 -60 221.5 0 0");
+        if (p == 175) o.keyJump.setDown(true);
+        if (p == 177) o.keyJump.setDown(false);
+        if (p == 180) { say(mc, "walljump before"); o.keyJump.setDown(true); }
+        if (p == 183) { say(mc, "walljump after"); o.keyJump.setDown(false); }
+        // 壁走り（進行方向の右は -X）
+        if (p == 200) run(server, "fill 204 -60 225 204 -54 250 minecraft:bricks", "tp @p 205.31 -60 222.5 0 0");
+        if (p == 215) { o.keyUp.setDown(true); o.keySprint.setDown(true); }
+        if (p == 222) o.keyJump.setDown(true);
+        if (p == 234) { say(mc, "wallrun mid"); shot(mc, "pk_3_wallrun.png"); }
+        if (p == 250) { say(mc, "wallrun end"); o.keyUp.setDown(false); o.keySprint.setDown(false); o.keyJump.setDown(false); }
+        // 受け身: 10ブロックの落下を、受け身なしとありで比べる
+        if (p == 265) run(server, "gamerule naturalRegeneration false", "effect give @p minecraft:instant_health 1 10",
+                "tp @p 215.5 -50 240.5 0 0");
+        if (p == 310) { say(mc, "fall plain"); run(server, "effect give @p minecraft:instant_health 1 10"); }
+        if (p == 320) run(server, "tp @p 215.5 -50 245.5 0 0");
+        if (p == 329) o.keyShift.setDown(true);
+        if (p == 345) shot(mc, "pk_4_roll.png");
+        if (p == 350) o.keyShift.setDown(false);
+        if (p == 365) say(mc, "fall roll");
+        if (p == 380) System.out.println("AUTOTEST parkour slides=" + ParkourClient.slides + " dodges="
+                + ParkourClient.dodges + " climbs=" + ParkourClient.climbs + " walljumps=" + ParkourClient.walljumps
+                + " wallruns=" + ParkourClient.wallRuns + " rolls=" + ParkourClient.rolls);
+    }
+
+    private static void say(Minecraft mc, String label) {
+        var pl = mc.player;
+        System.out.println(String.format("AUTOTEST pk %s x=%.2f y=%.2f z=%.2f pose=%s hp=%.1f", label,
+                pl.getX(), pl.getY(), pl.getZ(), pl.getPose(), pl.getHealth()));
     }
 
     private static void run(MinecraftServer server, String... commands) {

@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 
 /** クライアントからサーバーへの操作通知。 */
 public final class Network {
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Juu.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -77,7 +77,26 @@ public final class Network {
         }
     }
 
+    /** パルクール動作の通知（値は Parkour の定数）。 */
+    public record Move(int action) {
+        static void encode(Move m, FriendlyByteBuf b) {
+            b.writeByte(m.action);
+        }
+
+        static Move decode(FriendlyByteBuf b) {
+            return new Move(b.readByte());
+        }
+    }
+
     static void register() {
+        CHANNEL.registerMessage(4, Move.class, Move::encode, Move::decode,
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        if (ctx.get().getSender() != null) Parkour.handle(ctx.get().getSender(), m.action());
+                    });
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(3, Impact.class, Impact::encode, Impact::decode,
                 (m, ctx) -> {
                     ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
