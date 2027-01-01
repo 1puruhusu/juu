@@ -30,7 +30,12 @@ jobs:
           cp ci/AutoTest.java src/main/java/com/puruhusu/juu/client/
           mkdir -p run
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:6\ntutorialStep:none\nchatVisibility:2\nlang:ja_jp\n' > run/options.txt
-          timeout 20m xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --no-daemon > client.log 2>&1
+          timeout 20m xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --no-daemon > client.log 2>&1 || {
+            # Forge の配布サーバーが不調で部品が取れなかったときは、少し待って取り直す
+            grep -q 'Could not resolve all files\|Read timed out' client.log || exit 1
+            sleep 90
+            timeout 20m xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --refresh-dependencies --no-daemon > client.log 2>&1
+          }
       - name: Publish results
         if: always()
         run: |
