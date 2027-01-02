@@ -114,7 +114,7 @@ public final class ClientEvents {
             Network.CHANNEL.sendToServer(new Network.Fire(player.getYRot(), player.getXRot(), precise));
             float power = precise ? 0.7F : 1.0F;
             pendingPitch += type.recoil * power;
-            pendingYaw += (player.getRandom().nextFloat() - 0.5F) * 0.7F * type.recoil * power;
+            pendingYaw += (player.getRandom().nextFloat() - 0.5F) * 0.4F * type.recoil * power;
             COOLDOWN.put(stack.getItem(), type.interval);
             shotQueued = false;
             Feedback.onShot(player);

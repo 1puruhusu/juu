@@ -26,7 +26,13 @@ import java.util.function.Supplier;
 
 /** 銃。弾数・射撃モード・装填状態は ItemStack の NBT に持つ。 */
 public class GunItem extends Item {
-    private static final float MOVE_SPREAD = 1.5F;
+    private static final float MOVE_SPREAD = 0.8F;
+    /** 撃ち始めの、ブレない発数。 */
+    private static final int STEADY_SHOTS = 3;
+    /** 連射の続き具合。{最後に撃った時刻, 続けて撃った数}。撃つのをやめると戻る。 */
+    private static final Map<Player, Map<Item, float[]>> HEAT = new WeakHashMap<>();
+    /** テストで参照する、直前の射撃のブレ（度）。 */
+    public static float lastSpread;
 
     private static final String AMMO = "Ammo";
     private static final String RELOAD = "Reload";
@@ -110,8 +116,17 @@ public class GunItem extends Item {
             stack.getOrCreateTag().putInt(AMMO, ammo(stack) - 1);
         }
 
-        float spread = aiming ? type.aimSpread : type.hipSpread;
+        float[] heat = HEAT.computeIfAbsent(player, p -> new java.util.HashMap<>())
+                .computeIfAbsent(this, i -> new float[2]);
+        float now = level.getGameTime();
+        // 間隔より長く休んだ分だけ、1tick ごとに2発分戻る
+        heat[1] = Math.max(0F, heat[1] - Math.max(0F, now - heat[0] - type.interval - 1) * 2F);
+        float spread = Math.min(type.maxSpread, Math.max(0F, heat[1] - STEADY_SHOTS + 1) * type.bloom);
+        if (aiming) spread *= 0.5F;
+        heat[0] = now;
+        heat[1] = Math.min(heat[1] + 1F, STEADY_SHOTS + (type.bloom > 0F ? type.maxSpread / type.bloom : 0F));
         if (player.isSprinting() || !player.onGround()) spread += MOVE_SPREAD;
+        lastSpread = spread;
         float clampedPitch = Math.max(-90F, Math.min(90F, pitch));
 
         for (int i = 0; i < type.pellets; i++) {

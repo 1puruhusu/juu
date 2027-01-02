@@ -67,13 +67,15 @@ public final class AutoTest {
         if (t == 240) shot(mc, "2_aim.png");
         if (t == 242) mc.options.keyUse.setDown(false);
         if (t == 260) mc.options.keyAttack.setDown(true);
+        if (t == 261) System.out.println("AUTOTEST spread first=" + GunItem.lastSpread);
+        if (t == 271) System.out.println("AUTOTEST spread sustained=" + GunItem.lastSpread);
         if (t == 264) shot(mc, "3_fire.png");
         if (t == 266) shot(mc, "4_marker.png");
         if (t == 272) mc.options.keyAttack.setDown(false);
         if (t == 300) { report(mc, "after_auto"); KeyMapping.click(ClientSetup.MODE.getKey()); }
         if (t == 310) { mc.player.setYRot(0F); mc.player.setXRot(-1.2F); mc.options.keyUse.setDown(true); }
         if (t == 330) mc.options.keyAttack.setDown(true);
-        if (t == 345) { mc.options.keyAttack.setDown(false); report(mc, "after_semi_head"); }
+        if (t == 345) { System.out.println("AUTOTEST spread after_rest=" + GunItem.lastSpread); mc.options.keyAttack.setDown(false); report(mc, "after_semi_head"); }
         if (t == 350) { mc.player.setXRot(0F); run(server, "data merge entity @e[type=husk,limit=1] {Health:1f}"); }
         if (t == 360) mc.options.keyAttack.setDown(true);
         if (t == 363) shot(mc, "5_kill.png");
