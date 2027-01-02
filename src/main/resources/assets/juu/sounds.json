@@ -77,5 +77,78 @@
     "sounds": [
       "juu:casing"
     ]
+  },
+  "cannon": {
+    "subtitle": "subtitles.juu.cannon",
+    "sounds": [
+      {
+        "name": "juu:cannon",
+        "stream": false,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "tank_engine": {
+    "subtitle": "subtitles.juu.tank_engine",
+    "sounds": [
+      {
+        "name": "juu:tank_engine",
+        "stream": false
+      }
+    ]
+  },
+  "tank_breech": {
+    "subtitle": "subtitles.juu.tank_breech",
+    "sounds": [
+      {
+        "name": "juu:tank_breech",
+        "stream": false
+      }
+    ]
+  },
+  "armor_clang": {
+    "subtitle": "subtitles.juu.armor_clang",
+    "sounds": [
+      {
+        "name": "juu:armor_clang",
+        "stream": false
+      }
+    ]
+  },
+  "armor_ricochet": {
+    "subtitle": "subtitles.juu.armor_ricochet",
+    "sounds": [
+      {
+        "name": "juu:armor_ricochet",
+        "stream": false
+      }
+    ]
+  },
+  "armor_penetrate": {
+    "subtitle": "subtitles.juu.armor_penetrate",
+    "sounds": [
+      {
+        "name": "juu:armor_penetrate",
+        "stream": false
+      }
+    ]
+  },
+  "shell_impact": {
+    "subtitle": "subtitles.juu.shell_impact",
+    "sounds": [
+      {
+        "name": "juu:shell_impact",
+        "stream": false
+      }
+    ]
+  },
+  "tank_repair": {
+    "subtitle": "subtitles.juu.tank_repair",
+    "sounds": [
+      {
+        "name": "juu:tank_repair",
+        "stream": false
+      }
+    ]
   }
 }

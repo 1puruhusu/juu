@@ -60,7 +60,8 @@ public final class ClientEvents {
     }
 
     private static boolean holdingRifle(LocalPlayer player) {
-        return player != null && player.getMainHandItem().getItem() instanceof GunItem;
+        return player != null && player.getMainHandItem().getItem() instanceof GunItem
+                && !(player.getVehicle() instanceof com.puruhusu.juu.tank.TankEntity);
     }
 
     @SubscribeEvent

@@ -58,6 +58,12 @@ public class BulletEntity extends Projectile implements IEntityAdditionalSpawnDa
         setDeltaMovement(dir.scale(SPEED));
     }
 
+    /** 戦車の乗員は装甲の中なので当たらない。 */
+    @Override
+    protected boolean canHitEntity(Entity target) {
+        return !(target.getVehicle() instanceof com.puruhusu.juu.tank.TankEntity) && super.canHitEntity(target);
+    }
+
     @Override
     protected void defineSynchedData() {
     }

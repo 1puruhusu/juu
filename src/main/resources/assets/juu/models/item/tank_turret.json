@@ -1,0 +1,10 @@
+{
+  "loader": "forge:obj",
+  "model": "juu:models/item/tank_turret.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": false,
+  "textures": {
+    "particle": "juu:item/tank"
+  }
+}

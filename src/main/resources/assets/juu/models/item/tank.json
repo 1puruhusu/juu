@@ -1,0 +1,79 @@
+{
+  "loader": "forge:composite",
+  "textures": {
+    "particle": "juu:item/tank"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        -135,
+        0
+      ],
+      "translation": [
+        0,
+        -2,
+        0
+      ],
+      "scale": [
+        0.17,
+        0.17,
+        0.17
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.12,
+        0.12,
+        0.12
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.12,
+        0.12,
+        0.12
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -20,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.09,
+        0.09,
+        0.09
+      ]
+    },
+    "thirdperson_righthand": {
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.09,
+        0.09,
+        0.09
+      ]
+    }
+  },
+  "children": {
+    "hull": {
+      "parent": "juu:item/tank_hull"
+    },
+    "turret": {
+      "parent": "juu:item/tank_turret"
+    },
+    "barrel": {
+      "parent": "juu:item/tank_barrel"
+    }
+  }
+}

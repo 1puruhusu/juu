@@ -143,6 +143,16 @@ public final class GunMesh extends BlockEntityWithoutLevelRenderer {
         }
     }
 
+    /** 戦車の部品など、アイテム以外の大きなモデルを描く。 */
+    static void drawPart(BakedModel model, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        RenderType type = RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS);
+        if (ClientConfig.GPU_CACHE.get()) {
+            draw(model, ItemStack.EMPTY, type, pose, light, overlay);
+        } else {
+            emit(model, ItemStack.EMPTY, buffers.getBuffer(type), pose.last(), light, overlay);
+        }
+    }
+
     private static void emit(BakedModel model, ItemStack stack, VertexConsumer out, PoseStack.Pose pose, int light,
                              int overlay) {
         RandomSource random = RandomSource.create(42L);

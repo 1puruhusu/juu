@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 
 /** クライアントからサーバーへの操作通知。 */
 public final class Network {
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Juu.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -88,7 +88,39 @@ public final class Network {
         }
     }
 
+    /** 戦車の操作。AIM のときだけ砲塔の角度と俯仰を使う。 */
+    public record Tank(int action, float turret, float pitch) {
+        public static final int AIM = 0, FIRE = 1, SWITCH = 2, REPAIR_ON = 3, REPAIR_OFF = 4;
+
+        static void encode(Tank m, FriendlyByteBuf b) {
+            b.writeByte(m.action);
+            b.writeFloat(m.turret);
+            b.writeFloat(m.pitch);
+        }
+
+        static Tank decode(FriendlyByteBuf b) {
+            return new Tank(b.readByte(), b.readFloat(), b.readFloat());
+        }
+    }
+
+    private static void tank(ServerPlayer player, Tank m) {
+        if (!(player.getVehicle() instanceof com.puruhusu.juu.tank.TankEntity tank)
+                || tank.getControllingPassenger() != player) return;
+        switch (m.action()) {
+            case Tank.AIM -> tank.aim(m.turret(), m.pitch());
+            case Tank.FIRE -> tank.fire(player);
+            case Tank.SWITCH -> tank.switchShell();
+            case Tank.REPAIR_ON -> tank.setRepairing(true);
+            case Tank.REPAIR_OFF -> tank.setRepairing(false);
+            default -> {
+            }
+        }
+    }
+
     static void register() {
+        CHANNEL.registerMessage(5, Tank.class, Tank::encode, Tank::decode,
+                (m, ctx) -> handle(ctx, p -> tank(p, m)),
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(4, Move.class, Move::encode, Move::decode,
                 (m, ctx) -> {
                     ctx.get().enqueueWork(() -> {

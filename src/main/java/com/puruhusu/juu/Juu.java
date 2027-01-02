@@ -112,6 +112,10 @@ public class Juu {
                     .displayItems((params, output) -> {
                         for (RegistryObject<Item> gun : GUNS) output.accept(gun.get());
                         for (RegistryObject<Item> r : List.of(ROUND, PISTOL_ROUND, SNIPER_ROUND, SHELL)) output.accept(r.get());
+                        output.accept(com.puruhusu.juu.tank.TankRegistry.TANK_ITEM.get());
+                        for (var type : com.puruhusu.juu.tank.ShellType.values()) {
+                            output.accept(com.puruhusu.juu.tank.TankRegistry.shellItem(type));
+                        }
                     })
                     .build());
 
@@ -123,6 +127,7 @@ public class Juu {
         SOUNDS.register(bus);
         PARTICLES.register(bus);
         com.puruhusu.juu.gear.Gear.register(bus);
+        com.puruhusu.juu.tank.TankRegistry.register(bus);
         Network.register();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, NoInvulnerability.SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);

@@ -75,7 +75,9 @@ KEYS = ['rifle_shot', 'rifle_dry', 'rifle_mode', 'rifle_mag_out', 'rifle_mag_in'
         'smg_shot', 'sniper_shot', 'shotgun_shot', 'casing']
 json.dump({k: {'subtitle': 'subtitles.juu.' + k,
                'sounds': ['juu:' + k + s for s in (('1', '2') if k == 'rifle_shot' else ('',))]}
-           for k in KEYS}, open(A + 'sounds.json', 'w'), indent=2)
+           for k in KEYS} | {k: v for k, v in (json.load(open(A + 'sounds.json')) if os.path.exists(A + 'sounds.json')
+                                                else {}).items() if k not in KEYS},
+          open(A + 'sounds.json', 'w'), indent=2)
 
 # 閃光テクスチャ（中心が白く外へ橙、輪郭は星形）
 def png(path, rgba):

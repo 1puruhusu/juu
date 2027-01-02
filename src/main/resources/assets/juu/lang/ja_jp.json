@@ -57,5 +57,21 @@
   "hud.juu.dir.s": "南",
   "hud.juu.dir.sw": "南西",
   "hud.juu.dir.w": "西",
-  "hud.juu.dir.nw": "北西"
+  "hud.juu.dir.nw": "北西",
+  "subtitles.juu.cannon": "砲声",
+  "subtitles.juu.tank_engine": "エンジン音",
+  "subtitles.juu.tank_breech": "砲尾の音",
+  "subtitles.juu.armor_clang": "装甲が弾を止める",
+  "subtitles.juu.armor_ricochet": "跳弾",
+  "subtitles.juu.armor_penetrate": "装甲の貫通",
+  "subtitles.juu.shell_impact": "着弾",
+  "subtitles.juu.tank_repair": "修理",
+  "item.juu.tank": "中戦車",
+  "entity.juu.tank": "中戦車",
+  "entity.juu.tank_shell": "砲弾",
+  "item.juu.shell_ap": "徹甲弾",
+  "item.juu.shell_he": "榴弾",
+  "item.juu.shell_apcr": "硬芯徹甲弾",
+  "key.juu.tank_shell": "戦車: 弾の切り替え",
+  "key.juu.tank_repair": "戦車: 修理"
 }

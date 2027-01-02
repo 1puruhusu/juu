@@ -238,7 +238,8 @@ public final class AutoTest {
         animations(mc, server, f - 650);
         gear(mc, server, f - 950);
         mesh(mc, server, f - 1250);
-        if (f == 430 + 520 + 300 + 260) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
+        tank(mc, server, f - 1520);
+        if (f == 430 + 520 + 300 + 260 + 520) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
                 + " holes=" + Fx.holes); System.out.println("AUTOTEST done"); mc.stop(); }
     }
 
@@ -398,6 +399,67 @@ public final class AutoTest {
         if (p == 210) { com.puruhusu.juu.ClientConfig.GPU_CACHE.set(true);
             o.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); }
         if (p == 225) shot(mc, "mesh_gpu_third.png");
+    }
+
+    private static com.puruhusu.juu.tank.TankEntity mine, enemy;
+
+    private static com.puruhusu.juu.tank.TankEntity spawnTank(MinecraftServer server, double x, double z, float yaw) {
+        var level = server.overworld();
+        var t = com.puruhusu.juu.tank.TankRegistry.TANK.get().create(level);
+        t.moveTo(x, -60, z, yaw, 0);
+        level.addFreshEntity(t);
+        return t;
+    }
+
+    private static void tankLog(Minecraft mc, String label) {
+        var mineNow = TankClient.riding();
+        System.out.println(String.format("AUTOTEST tank %s riding=%s x=%.1f z=%.1f yaw=%.0f turret=%.1f reload=%d shell=%s"
+                        + " enemyHp=%.0f result=[%s]", label, mineNow != null, mineNow == null ? 0 : mineNow.getX(),
+                mineNow == null ? 0 : mineNow.getZ(), mineNow == null ? 0 : mineNow.getYRot(),
+                mineNow == null ? 0 : mineNow.turret, mineNow == null ? 0 : mineNow.reload(),
+                mineNow == null ? "-" : mineNow.shell(), enemy == null ? -1 : enemy.hp(),
+                com.puruhusu.juu.tank.TankEntity.lastResult));
+    }
+
+    /** 走行、旋回、照準器、各部への射撃を確かめる。南 (+z) が yaw 0。 */
+    private static void tank(Minecraft mc, MinecraftServer server, int p) {
+        if (p < 0 || p > 500) return;
+        var o = mc.options;
+        if (p == 0) {
+            o.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            run(server, "kill @e[type=!player]", "time set noon", "clear @p", "gamemode creative @p",
+                    "tp @p 300.5 -60 300.5 0 10");
+        }
+        if (p == 10) server.execute(() -> mine = spawnTank(server, 300.5, 303.5, 0));
+        if (p == 20) server.execute(() -> server.getPlayerList().getPlayers().get(0).startRiding(mine));
+        if (p == 40) { tankLog(mc, "mounted"); shot(mc, "tank_1_third.png"); o.keyUp.setDown(true); }
+        if (p == 90) { tankLog(mc, "forward"); o.keyRight.setDown(true); }
+        if (p == 120) { tankLog(mc, "turned"); o.keyUp.setDown(false); o.keyRight.setDown(false);
+            shot(mc, "tank_2_driven.png"); }
+        if (p == 150) { mc.player.setYRot(mc.player.getYRot() + 70); mc.player.setXRot(12); }
+        if (p == 240) { tankLog(mc, "traverse"); shot(mc, "tank_3_traverse.png"); }
+        // 正面の敵戦車（こちらを向いている）を置いて、照準器で撃つ
+        if (p == 250) {
+            var me = TankClient.riding();
+            double rad = Math.toRadians(me.getYRot());
+            double x = me.getX() - Math.sin(rad) * 22, z = me.getZ() + Math.cos(rad) * 22;
+            float yaw = me.getYRot() + 180;
+            server.execute(() -> enemy = spawnTank(server, x, z, yaw));
+            mc.player.setYRot(me.getYRot()); mc.player.setXRot(0);
+        }
+        if (p == 340) { o.keyUse.setDown(true); }
+        if (p == 342) { o.keyUse.setDown(false); mc.player.setYRot(TankClient.riding().getYRot()); mc.player.setXRot(1.5F); }
+        if (p == 370) { tankLog(mc, "sight"); shot(mc, "tank_4_sight.png"); o.keyAttack.setDown(true); }
+        if (p == 372) { o.keyAttack.setDown(false); shot(mc, "tank_5_fire.png"); }
+        if (p == 385) { tankLog(mc, "after_ap"); shot(mc, "tank_6_hit.png"); }
+        // 敵を斜めに向けて跳弾を見る
+        if (p == 390) server.execute(() -> enemy.setYRot(enemy.getYRot() + 68));
+        if (p == 460) { o.keyAttack.setDown(true); }
+        if (p == 462) o.keyAttack.setDown(false);
+        if (p == 475) { tankLog(mc, "angled"); KeyMapping.click(TankClient.SWITCH.getKey()); }
+        if (p == 478) { o.keyUse.setDown(true); }
+        if (p == 480) { o.keyUse.setDown(false); tankLog(mc, "switched"); }
+        if (p == 495) { shot(mc, "tank_7_after.png"); }
     }
 
     private static void say(Minecraft mc, String label) {
