@@ -101,6 +101,10 @@ public final class GunMesh extends BlockEntityWithoutLevelRenderer {
             };
         }
 
+        BakedModel original() {
+            return originalModel;
+        }
+
         @Override
         public ItemOverrides getOverrides() {
             return overrides;
@@ -123,7 +127,7 @@ public final class GunMesh extends BlockEntityWithoutLevelRenderer {
     public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers,
                              int light, int overlay) {
         if (current == null) return;
-        BakedModel model = current.getOriginal();
+        BakedModel model = current.original();
         RenderType type = RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS);
         boolean held = context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND
                 || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
