@@ -235,7 +235,8 @@ public final class AutoTest {
         parkour(mc, server, f - 430);
         animations(mc, server, f - 650);
         gear(mc, server, f - 950);
-        if (f == 430 + 520 + 300) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
+        mesh(mc, server, f - 1250);
+        if (f == 430 + 520 + 300 + 260) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
                 + " holes=" + Fx.holes); System.out.println("AUTOTEST done"); mc.stop(); }
     }
 
@@ -371,6 +372,30 @@ public final class AutoTest {
         if (p == 258) o.keyUse.setDown(true);
         if (p == 260) o.keyUse.setDown(false);
         if (p == 268) System.out.println("AUTOTEST gear daytime=" + (mc.level.getDayTime() % 24000));
+    }
+
+    /** GPU に置く描き方と従来の描き方で、見た目と CPU 時間を比べる。 */
+    private static void mesh(Minecraft mc, net.minecraft.server.MinecraftServer server, int p) {
+        if (p < 0 || p > 230) return;
+        var o = mc.options;
+        if (p == 0) { o.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.player.getInventory().selected = 0;
+            run(server, "kill @e[type=!player]", "time set noon", "clear @p", "tp @p 210.5 -60 205.5 30 5",
+                    "item replace entity @p hotbar.0 with juu:rifle{Ammo:30}"); }
+        for (int i = 0; i < 2; i++) {
+            int b = 10 + i * 100;
+            String name = i == 0 ? "gpu" : "old";
+            if (p == b) com.puruhusu.juu.ClientConfig.GPU_CACHE.set(i == 0);
+            if (p == b + 20) { GunMesh.nanos = 0; GunMesh.draws = 0; }
+            if (p == b + 70) { System.out.println(String.format("AUTOTEST mesh %s avg_us=%.1f draws=%d builds=%d", name,
+                    GunMesh.nanos / 1000.0 / Math.max(1, GunMesh.draws), GunMesh.draws, GunMesh.builds));
+                shot(mc, "mesh_" + name + "_hip.png"); }
+            if (p == b + 72) o.keyUse.setDown(true);
+            if (p == b + 85) shot(mc, "mesh_" + name + "_aim.png");
+            if (p == b + 86) o.keyUse.setDown(false);
+        }
+        if (p == 210) { com.puruhusu.juu.ClientConfig.GPU_CACHE.set(true);
+            o.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); }
+        if (p == 225) shot(mc, "mesh_gpu_third.png");
     }
 
     private static void say(Minecraft mc, String label) {

@@ -48,6 +48,11 @@ public class GunItem extends Item {
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(new IClientItemExtensions() {
             @Override
+            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return com.puruhusu.juu.client.GunMesh.instance();
+            }
+
+            @Override
             public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
                 return com.puruhusu.juu.client.RiflePose.POSE;
             }
