@@ -1,0 +1,200 @@
+[09:55:09] [Server thread/INFO] [minecraft/MinecraftServer]: 新しくハスクを召喚しました
+[09:55:09] [Server thread/INFO] [minecraft/MinecraftServer]: ハスクに5.0のダメージを与えました
+[09:55:09] [Server thread/INFO] [minecraft/MinecraftServer]: ハスクに5.0のダメージを与えました
+[09:55:09] [Server thread/INFO] [minecraft/MinecraftServer]: ハスクに5.0のダメージを与えました
+[09:55:09] [Server thread/INFO] [minecraft/MinecraftServer]: 指定のダメージタイプは対象には効果がありません
+AUTOTEST iframe mob health=90.16
+AUTOTEST env mob health=95.0
+[09:55:10] [Server thread/INFO] [minecraft/MinecraftServer]: 6体のエンティティをキルしました
+[09:55:10] [Server thread/INFO] [minecraft/MinecraftServer]: プレイヤーDevから65個のアイテムを消去しました
+[09:55:10] [Server thread/INFO] [minecraft/MinecraftServer]: Devからすべての効果を除去しました
+[09:55:10] [Server thread/INFO] [minecraft/MinecraftServer]: その座標は読み込まれていません
+[09:55:10] [Server thread/INFO] [minecraft/MinecraftServer]: その座標は読み込まれていません
+[09:55:10] [Server thread/INFO] [minecraft/MinecraftServer]: Devを205.500000, -60.000000, 202.500000にテレポートさせました
+AUTOTEST pk single before x=205.50 y=-60.00 z=202.50 pose=STANDING hp=20.0
+AUTOTEST pk single after x=205.50 y=-60.00 z=202.29 pose=STANDING hp=20.0
+AUTOTEST pk back before x=205.50 y=-60.00 z=202.29 pose=STANDING hp=20.0
+AUTOTEST pk back after x=205.50 y=-60.00 z=198.32 pose=STANDING hp=20.0
+AUTOTEST pk left before x=205.50 y=-60.00 z=198.31 pose=STANDING hp=20.0
+AUTOTEST pk left after x=209.47 y=-60.00 z=198.29 pose=STANDING hp=20.0
+AUTOTEST pk forward before x=209.48 y=-60.00 z=198.29 pose=STANDING hp=20.0
+AUTOTEST pk forward after x=209.50 y=-60.00 z=202.38 pose=STANDING hp=20.0
+[09:55:15] [Server thread/INFO] [minecraft/MinecraftServer]: 40個のブロックで満たしました
+[09:55:15] [Server thread/INFO] [minecraft/MinecraftServer]: Devを215.500000, -60.000000, 212.000000にテレポートさせました
+AUTOTEST pk climb before x=215.50 y=-60.00 z=212.00 pose=STANDING hp=20.0
+AUTOTEST screenshot pk_2_climb.png
+AUTOTEST pk climb after x=215.50 y=-57.20 z=216.12 pose=STANDING hp=20.0
+[09:55:18] [Server thread/INFO] [minecraft/MinecraftServer]: 45個のブロックで満たしました
+[09:55:18] [Server thread/INFO] [minecraft/MinecraftServer]: Devを222.500000, -60.000000, 221.500000にテレポートさせました
+AUTOTEST pk walljump before x=222.50 y=-58.75 z=221.50 pose=STANDING hp=20.0
+AUTOTEST pk walljump after x=222.50 y=-57.57 z=220.84 pose=STANDING hp=20.0
+AUTOTEST parkour dodges=3 climbs=1 walljumps=1
+[09:55:21] [Server thread/INFO] [minecraft/MinecraftServer]: プレイヤーDevはアイテムを持っていませんでした
+[09:55:21] [Server thread/INFO] [minecraft/MinecraftServer]: Devを210.500000, -60.000000, 205.500000にテレポートさせました
+AUTOTEST screenshot anim_fp_1_dodge.png
+[09:55:23] [Server thread/INFO] [minecraft/MinecraftServer]: Devを215.500000, -60.000000, 212.000000にテレポートさせました
+AUTOTEST screenshot anim_fp_2_climb.png
+AUTOTEST screenshot anim_fp_3_climb.png
+[09:55:25] [Server thread/INFO] [minecraft/MinecraftServer]: Devを222.500000, -60.000000, 221.500000にテレポートさせました
+AUTOTEST screenshot anim_fp_4_kick.png
+[09:55:28] [Server thread/INFO] [minecraft/MinecraftServer]: プレイヤーDevはアイテムを持っていませんでした
+[09:55:28] [Server thread/INFO] [minecraft/MinecraftServer]: Devを210.500000, -60.000000, 205.500000にテレポートさせました
+AUTOTEST screenshot anim_tp_1_dodge.png
+[09:55:30] [Server thread/INFO] [minecraft/MinecraftServer]: Devを215.500000, -60.000000, 212.000000にテレポートさせました
+AUTOTEST screenshot anim_tp_2_climb.png
+AUTOTEST screenshot anim_tp_3_climb.png
+[09:55:32] [Server thread/INFO] [minecraft/MinecraftServer]: Devを222.500000, -60.000000, 221.500000にテレポートさせました
+AUTOTEST screenshot anim_tp_4_kick.png
+AUTOTEST anim dodges=5 climbs=3 walljumps=3
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: 4体のエンティティをキルしました
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: プレイヤーDevはアイテムを持っていませんでした
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: 対象は除去できる効果を持っていません
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: Devを210.500000, -60.000000, 205.500000にテレポートさせました
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: Devのスロットを[戦闘ヘルメット]に置換しました
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: Devのスロットを[防弾ベスト]に置換しました
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: Devのスロットを[戦闘ズボン（膝当て付き）]に置換しました
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: Devのスロットを[戦闘靴]に置換しました
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: Devのスロットを[GPS端末]に置換しました
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: Devのスロットを[暗視装置]に置換しました
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: Devのスロットを[測距双眼鏡]に置換しました
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: Devのスロットを[背嚢]に置換しました
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: Devのスロットを[救急キット]に置換しました
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: Devのスロットを[水筒]に置換しました
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: Devのスロットを[戦闘糧食]に置換しました
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: Devのスロットを[寝袋]に置換しました
+[09:55:36] [Server thread/INFO] [minecraft/MinecraftServer]: Devのスロットを[携帯シャベル]に置換しました
+[09:55:36] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 34 advancements
+AUTOTEST screenshot gear_1_front.png
+AUTOTEST screenshot gear_2_back.png
+[09:55:38] [Server thread/INFO] [minecraft/MinecraftServer]: 時刻を18000に設定しました
+AUTOTEST screenshot gear_3_night_off.png
+AUTOTEST screenshot gear_4_night_on.png
+AUTOTEST screenshot gear_5_goggles.png
+[09:55:41] [Server thread/INFO] [minecraft/MinecraftServer]: 時刻を6000に設定しました
+AUTOTEST screenshot gear_6_binoculars.png
+AUTOTEST screenshot gear_7_backpack.png
+[09:55:44] [Server thread/INFO] [minecraft/MinecraftServer]: Devに14.0のダメージを与えました
+AUTOTEST pk aid before x=210.50 y=-60.00 z=205.50 pose=STANDING hp=6.8
+AUTOTEST pk aid after x=210.50 y=-60.00 z=205.50 pose=STANDING hp=20.0
+AUTOTEST gear armor=17
+[09:55:48] [Server thread/INFO] [minecraft/MinecraftServer]: 時刻を18000に設定しました
+AUTOTEST gear daytime=0
+[09:55:51] [Server thread/INFO] [minecraft/MinecraftServer]: エンティティが見つかりませんでした
+[09:55:51] [Server thread/INFO] [minecraft/MinecraftServer]: 時刻を6000に設定しました
+[09:55:51] [Server thread/INFO] [minecraft/MinecraftServer]: プレイヤーDevから13個のアイテムを消去しました
+[09:55:51] [Server thread/INFO] [minecraft/MinecraftServer]: Devを210.500000, -60.000000, 205.500000にテレポートさせました
+[09:55:51] [Server thread/INFO] [minecraft/MinecraftServer]: Devのスロットを[小銃]に置換しました
+[09:55:51] [Thread-3/DEBUG] [ne.mi.fm.co.ConfigFileTypeHandler/CONFIG]: Config file juu-client.toml changed, sending notifies
+[09:55:51] [Thread-3/DEBUG] [ne.mi.fm.co.ConfigFileTypeHandler/CONFIG]: Config file juu-client.toml changed, sending notifies
+AUTOTEST mesh gpu avg_us=1788.1 draws=141 builds=21
+AUTOTEST screenshot mesh_gpu_hip.png
+AUTOTEST screenshot mesh_gpu_aim.png
+[09:55:56] [Thread-3/DEBUG] [ne.mi.fm.co.ConfigFileTypeHandler/CONFIG]: Config file juu-client.toml changed, sending notifies
+[09:55:56] [Thread-3/DEBUG] [ne.mi.fm.co.ConfigFileTypeHandler/CONFIG]: Config file juu-client.toml changed, sending notifies
+AUTOTEST mesh old avg_us=2579.4 draws=145 builds=21
+AUTOTEST screenshot mesh_old_hip.png
+AUTOTEST screenshot mesh_old_aim.png
+[09:56:01] [Thread-3/DEBUG] [ne.mi.fm.co.ConfigFileTypeHandler/CONFIG]: Config file juu-client.toml changed, sending notifies
+[09:56:01] [Thread-3/DEBUG] [ne.mi.fm.co.ConfigFileTypeHandler/CONFIG]: Config file juu-client.toml changed, sending notifies
+AUTOTEST screenshot mesh_gpu_third.png
+[09:56:04] [Server thread/INFO] [minecraft/MinecraftServer]: エンティティが見つかりませんでした
+[09:56:04] [Server thread/INFO] [minecraft/MinecraftServer]: 時刻を6000に設定しました
+[09:56:04] [Server thread/INFO] [minecraft/MinecraftServer]: プレイヤーDevから1個のアイテムを消去しました
+[09:56:04] [Server thread/INFO] [minecraft/MinecraftServer]: Devのゲームモードをクリエイティブモードに変更しました
+[09:56:04] [Server thread/INFO] [minecraft/MinecraftServer]: Devを300.500000, -60.000000, 300.500000にテレポートさせました
+AUTOTEST tank mounted riding=true x=300.5 z=303.5 yaw=0 turret=0.0 reload=0 shell=AP enemyHp=-1 result=[]
+AUTOTEST screenshot tank_1_third.png
+AUTOTEST tank forward riding=true x=300.5 z=311.5 yaw=0 turret=0.0 reload=0 shell=AP enemyHp=-1 result=[]
+AUTOTEST tank turned riding=true x=297.3 z=321.0 yaw=36 turret=-37.3 reload=0 shell=AP enemyHp=-1 result=[]
+AUTOTEST screenshot tank_2_driven.png
+AUTOTEST tank traverse riding=true x=294.9 z=324.2 yaw=36 turret=34.2 reload=0 shell=AP enemyHp=-1 result=[]
+AUTOTEST screenshot tank_3_traverse.png
+AUTOTEST tank sight riding=true x=294.9 z=324.2 yaw=36 turret=-0.0 reload=0 shell=AP enemyHp=100 result=[]
+AUTOTEST screenshot tank_4_sight.png
+AUTOTEST screenshot tank_5_fire.png
+AUTOTEST tank after_ap riding=true x=294.9 z=324.2 yaw=36 turret=-0.0 reload=66 shell=AP enemyHp=65 result=[車体前面 貫通 (83mm / 貫通力121mm)]
+AUTOTEST screenshot tank_6_hit.png
+AUTOTEST tank angled riding=true x=294.9 z=324.2 yaw=36 turret=-0.0 reload=66 shell=AP enemyHp=30 result=[車体側面 貫通 (43mm / 貫通力120mm)]
+AUTOTEST tank selected next=HE riding=true x=294.9 z=324.2 yaw=36 turret=-0.0 reload=63 shell=AP enemyHp=30 result=[車体側面 貫通 (43mm / 貫通力120mm)]
+AUTOTEST tank switched riding=true x=294.9 z=324.2 yaw=36 turret=-0.0 reload=75 shell=HE enemyHp=30 result=[車体側面 貫通 (43mm / 貫通力120mm)]
+AUTOTEST screenshot tank_7_after.png
+AUTOTEST tank grazing result=[車体側面 跳弾 (184mm / 貫通力115mm)]
+AUTOTEST tank track_broken riding=true x=294.9 z=324.2 yaw=36 turret=-0.0 reload=54 shell=HE enemyHp=30 result=[履帯損傷]
+AUTOTEST tank cannot_move riding=true x=294.9 z=324.2 yaw=36 turret=-0.0 reload=29 shell=HE enemyHp=30 result=[履帯損傷]
+AUTOTEST tank repaired leftBroken=false
+AUTOTEST tank shift_held sight=false riding=true x=294.9 z=324.2 yaw=36 turret=-0.0 reload=0 shell=HE enemyHp=30 result=[履帯損傷]
+AUTOTEST tank free_look riding=true x=294.9 z=324.2 yaw=36 turret=-0.0 reload=0 shell=HE enemyHp=30 result=[履帯損傷]
+AUTOTEST screenshot tank_8_freelook.png
+AUTOTEST tank cruise riding=true x=292.8 z=327.1 yaw=36 turret=-0.0 reload=0 shell=HE enemyHp=30 result=[履帯損傷]
+AUTOTEST screenshot tank_9_cruise.png
+AUTOTEST tank left riding=false x=0.0 z=0.0 yaw=0 turret=0.0 reload=0 shell=- enemyHp=30 result=[履帯損傷]
+AUTOTEST fx casings=47 impacts=90 holes=57
+AUTOTEST done
+[09:56:43] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[09:56:43] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Dev lost connection: 切断されました
+[09:56:43] [Server thread/INFO] [minecraft/MinecraftServer]: Devがゲームを退出しました
+[09:56:43] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Stopping singleplayer server as player logged out
+[09:56:43] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[09:56:43] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[09:56:43] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[09:56:44] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[autotest]'/minecraft:overworld
+[09:56:44] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[autotest]'/minecraft:the_nether
+[09:56:44] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[autotest]'/minecraft:the_end
+[09:56:44] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save autotest
+[09:56:44] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete autotest
+[09:56:44] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (autotest): All chunks are saved
+[09:56:44] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[09:56:44] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[09:56:44] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.GameData/REGISTRIES]: Reverting to FROZEN data state.
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:block Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:fluid Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:item Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:mob_effect Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:sound_event Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:potion Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:enchantment Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:entity_type Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:block_entity_type Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:particle_type Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:menu Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:painting_variant Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:recipe_type Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:recipe_serializer Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:attribute Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:stat_type Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:command_argument_type Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:villager_profession Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:point_of_interest_type Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:memory_module_type Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:sensor_type Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:schedule Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:activity Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:worldgen/carver Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:worldgen/feature Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:chunk_status Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:worldgen/block_state_provider_type Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:worldgen/foliage_placer_type Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:worldgen/tree_decorator_type Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry minecraft:worldgen/biome Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry forge:entity_data_serializers Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry forge:global_loot_modifier_serializers Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry forge:biome_modifier_serializers Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry forge:fluid_type Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry forge:structure_modifier_serializers Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry forge:holder_set_type Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ForgeRegistry/REGISTRIES]: Registry forge:display_contexts Sync: ACTIVE -> FROZEN
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ObjectHolderRegistry/REGISTRIES]: Applying holder lookups
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.ObjectHolderRegistry/REGISTRIES]: Holder lookups applied
+[09:56:44] [Server thread/DEBUG] [ne.mi.re.GameData/REGISTRIES]: FROZEN state restored.
+[09:56:44] [Server thread/DEBUG] [ne.mi.fm.co.ConfigTracker/CONFIG]: Unloading configs type SERVER
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798883563730.json
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+See https://docs.gradle.org/8.1.1/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD SUCCESSFUL in 4m 3s
+10 actionable tasks: 8 executed, 2 up-to-date

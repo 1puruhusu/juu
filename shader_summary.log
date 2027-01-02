@@ -1,0 +1,32 @@
+java.lang.UnsupportedOperationException: Reflective setAccessible(true) disabled
+java.lang.IllegalAccessException: class io.netty.util.internal.PlatformDependent0$7 (in module io.netty.common) cannot access class jdk.internal.misc.Unsafe (in module java.base) because module java.base does not export jdk.internal.misc to module io.netty.common
+	at jdk.internal.reflect.Reflection.newIllegalAccessException(Reflection.java:392) ~[?:?] {}
+[09:57:07] [Render thread/DEBUG] [Oculus/]: An dimension.properties file was not found in the current shaderpack
+[09:57:08] [Render thread/DEBUG] [Oculus/]: An item.properties file was not found in the current shaderpack
+[09:57:08] [Render thread/DEBUG] [Oculus/]: An entity.properties file was not found in the current shaderpack
+[09:57:08] [Render thread/INFO] [Oculus/]: Using shaderpack: terrain
+[09:57:08] [Render thread/DEBUG] [ne.mi.fm.ja.FMLModContainer/LOADING]: Creating FMLModContainer instance for net.irisshaders.iris.Iris
+[09:57:08] [modloading-worker-0/DEBUG] [ne.mi.fm.ja.AutomaticEventSubscriber/LOADING]: Auto-subscribing com.puruhusu.juu.client.ShaderTest to FORGE
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+java.lang.IllegalStateException: Failed to open OpenAL device
+[09:57:15] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[09:57:15] [Realms Notification Availability checker #1/INFO] [mojang/RealmsClient]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[09:57:19] [Render thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save shadertest
+[09:57:19] [Render thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete shadertest
+[09:57:19] [Server thread/DEBUG] [ne.mi.fm.co.ConfigFileTypeHandler/CONFIG]: Built TOML config for ./saves/shadertest/serverconfig/forge-server.toml
+[09:57:19] [Server thread/DEBUG] [ne.mi.fm.co.ConfigFileTypeHandler/CONFIG]: Loaded TOML config file ./saves/shadertest/serverconfig/forge-server.toml
+[09:57:19] [Server thread/DEBUG] [ne.mi.fm.co.ConfigFileTypeHandler/CONFIG]: Watching TOML config file ./saves/shadertest/serverconfig/forge-server.toml for changes
+[09:57:19] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./saves/shadertest/serverconfig/forge-server.toml is not correct. Correcting
+[09:57:23] [Render thread/WARN] [Embeddium-MixinTaintDetector/]: Mod(s) [oculus] are modifying Embeddium class me.jellysquid.mods.sodium.client.render.chunk.ShaderChunkRenderer, which may cause instability.
+[09:57:23] [Render thread/WARN] [Embeddium-MixinTaintDetector/]: Mod(s) [oculus] are modifying Embeddium class me.jellysquid.mods.sodium.client.gl.shader.ShaderType, which may cause instability.
+[09:57:23] [Render thread/WARN] [Embeddium-MixinTaintDetector/]: Mod(s) [oculus] are modifying Embeddium class me.jellysquid.mods.sodium.client.gl.shader.GlProgram, which may cause instability.
+AUTOTEST shader gpu active=true avg_us=1345.0 draws=19 gpuDraws=38 vertexBytes=56
+AUTOTEST shader old active=true avg_us=6057.2 draws=18 gpuDraws=0 vertexBytes=56
+AUTOTEST shader done
+[09:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[shadertest]'/minecraft:overworld
+[09:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[shadertest]'/minecraft:the_nether
+[09:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[shadertest]'/minecraft:the_end
+[09:58:00] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save shadertest
+[09:58:00] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete shadertest
+[09:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (shadertest): All chunks are saved
