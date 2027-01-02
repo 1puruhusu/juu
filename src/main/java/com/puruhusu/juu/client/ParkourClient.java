@@ -25,7 +25,7 @@ public final class ParkourClient {
     private static boolean jumpWas;
     private static final boolean[] dirWas = new boolean[4];
     private static final int[] tapLeft = new int[4];
-    private static int dodgeWait, climb, wallJumps, airTicks;
+    private static int dodgeWait, climb, airTicks;
     private static Vec3 climbDir = Vec3.ZERO;
     private static double climbY;
     private static Direction lastWall;
@@ -65,7 +65,6 @@ public final class ParkourClient {
         }
 
         if (player.onGround()) {
-            wallJumps = 0;
             lastWall = null;
             airTicks = 0;
         } else {
@@ -113,13 +112,12 @@ public final class ParkourClient {
 
         if (!player.onGround()) {
             // 壁蹴り: 空中で壁に触れてジャンプ
-            if (jumped && wallJumps < 3 && airTicks > 3) {
+            if (jumped && airTicks > 3) {
                 for (Direction d : Direction.Plane.HORIZONTAL) {
                     Vec3 n = Vec3.atLowerCornerOf(d.getNormal());
                     if (d == lastWall || !wall(player, n)) continue;
                     player.setDeltaMovement(-n.x * 0.42 + forward.x * 0.18, 0.48, -n.z * 0.42 + forward.z * 0.18);
                     lastWall = d;
-                    wallJumps++;
                     walljumps++;
                     ParkourAnim.start(ParkourAnim.Kind.KICK, 0, 0);
                     send(Parkour.GRAB);
