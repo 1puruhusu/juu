@@ -116,9 +116,8 @@ public class GunItem extends Item {
             stack.getOrCreateTag().putInt(AMMO, ammo(stack) - 1);
         }
 
-        float[] heat = HEAT.computeIfAbsent(player, p -> new java.util.HashMap<>())
-                .computeIfAbsent(this, i -> new float[2]);
-        float now = level.getGameTime();
+        float[] heat = HEAT.computeIfAbsent(player, p -> new HashMap<>())
+                .computeIfAbsent(gun, i -> new float[2]);
         // 間隔より長く休んだ分だけ、1tick ごとに2発分戻る
         heat[1] = Math.max(0F, heat[1] - Math.max(0F, now - heat[0] - type.interval - 1) * 2F);
         float spread = Math.min(type.maxSpread, Math.max(0F, heat[1] - STEADY_SHOTS + 1) * type.bloom);
