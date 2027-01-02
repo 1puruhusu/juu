@@ -71,6 +71,8 @@ public final class TankClient {
     private static double sniperZoom = 4, distance = 10;
     private static float savedYaw, savedPitch;
     private static Method setPosition;
+    /** いま狙っている点までの距離。砲の向きの目印は、この距離で表示する。 */
+    private static double range = 60;
 
     /** 自分が乗っている戦車。乗っていなければ null。 */
     static TankEntity riding() {
@@ -204,6 +206,7 @@ public final class TankClient {
             if (armor != null) target = start.lerp(target, armor.t());
         }
         Vec3 to = target.subtract(tank.trunnion(tank.turret));
+        range = to.length();
         float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)));
         float want = Mth.wrapDegrees(yaw - tank.getYRot());
@@ -335,7 +338,7 @@ public final class TankClient {
             // 砲が実際に向いている先。中央に重なれば狙いどおり
             Camera camera = mc.gameRenderer.getMainCamera();
             Vec3 gun = t.gunDirection(t.turret, t.pitch);
-            Vec3 d = t.trunnion(t.turret).add(gun.scale(60)).subtract(camera.getPosition());
+            Vec3 d = t.trunnion(t.turret).add(gun.scale(range)).subtract(camera.getPosition());
             double z = d.dot(new Vec3(camera.getLookVector()));
             if (z > 1) {
                 double scale = h / 2.0 / Math.tan(Math.toRadians(mc.options.fov().get() / zoom()) / 2);
