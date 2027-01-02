@@ -442,7 +442,10 @@ public final class AutoTest {
         }
         if (p == 10) server.execute(() -> mine = spawnTank(server, 300.5, 303.5, 0));
         if (p == 20) server.execute(() -> server.getPlayerList().getPlayers().get(0).startRiding(mine));
-        if (p == 40) { tankLog(mc, "mounted"); shot(mc, "tank_1_third.png"); o.keyUp.setDown(true); }
+        if (p == 40) { long vectorArrays = java.util.Arrays.stream(com.mojang.blaze3d.systems.RenderSystem.class.getDeclaredFields())
+                    .filter(x -> x.getType() == org.joml.Vector3f[].class).count();
+            System.out.println("AUTOTEST tank lights=" + (GunMesh.shaderLights() != null) + " vectorArrayFields=" + vectorArrays
+                    + " meshBuilds=" + GunMesh.builds); tankLog(mc, "mounted"); shot(mc, "tank_1_third.png"); o.keyUp.setDown(true); }
         if (p == 90) { tankLog(mc, "forward"); o.keyRight.setDown(true); }
         if (p == 120) { tankLog(mc, "turned"); o.keyUp.setDown(false); o.keyRight.setDown(false);
             shot(mc, "tank_2_driven.png"); }

@@ -30,6 +30,8 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.*;
 
 /**
@@ -172,7 +174,7 @@ public final class GunMesh extends BlockEntityWithoutLevelRenderer {
         Key key = new Key(model, light, overlay, shadersInUse());
         VertexBuffer mesh = CACHE.get(key);
         if (mesh == null) {
-            BufferBuilder builder = new BufferBuilder(1 << 20);
+            BufferBuilder builder = scratch();
             builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
             emit(model, stack, builder, new PoseStack().last(), light, overlay);
             mesh = new VertexBuffer(VertexBuffer.Usage.STATIC);
@@ -201,11 +203,32 @@ public final class GunMesh extends BlockEntityWithoutLevelRenderer {
         type.clearRenderState();
     }
 
-    private static Vector3f[] shaderLights() {
+    /** 組み立て用の領域は解放されないので、1つだけ作って使い回す。 */
+    private static BufferBuilder scratch;
+
+    private static BufferBuilder scratch() {
+        if (scratch == null) scratch = new BufferBuilder(1 << 20);
+        return scratch;
+    }
+
+    private static Field lightField;
+
+    /**
+     * いまの光の向き。配布版では名前が難読化されるので、名前ではなく型で探す
+     * （RenderSystem の Vector3f[] はこれだけ）。
+     */
+    static Vector3f[] shaderLights() {
         try {
-            var field = RenderSystem.class.getDeclaredField("shaderLightDirections");
-            field.setAccessible(true);
-            Vector3f[] now = (Vector3f[]) field.get(null);
+            if (lightField == null) {
+                for (Field field : RenderSystem.class.getDeclaredFields()) {
+                    if (field.getType() == Vector3f[].class && Modifier.isStatic(field.getModifiers())) {
+                        field.setAccessible(true);
+                        lightField = field;
+                    }
+                }
+            }
+            if (lightField == null) return null;
+            Vector3f[] now = (Vector3f[]) lightField.get(null);
             return now[0] == null ? null : new Vector3f[]{new Vector3f(now[0]), new Vector3f(now[1])};
         } catch (ReflectiveOperationException e) {
             return null;
