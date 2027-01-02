@@ -40,7 +40,7 @@ import java.util.*;
 public final class GunMesh extends BlockEntityWithoutLevelRenderer {
     private static final int MAX_MESHES = 96;
 
-    private record Key(BakedModel model, int light, int overlay) {
+    private record Key(BakedModel model, int light, int overlay, boolean shaders) {
     }
 
     private static final Map<Key, VertexBuffer> CACHE = new LinkedHashMap<>(16, 0.75F, true) {
@@ -55,7 +55,7 @@ public final class GunMesh extends BlockEntityWithoutLevelRenderer {
     private static Wrapped current;
     private static GunMesh instance;
     /** テストで参照する、組み立てた回数と、描画にかかった CPU 時間。 */
-    static int builds, draws;
+    static int builds, draws, gpuDraws, vertexBytes;
     static long nanos;
 
     private GunMesh() {
@@ -132,9 +132,9 @@ public final class GunMesh extends BlockEntityWithoutLevelRenderer {
         boolean held = context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND
                 || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
         long start = System.nanoTime();
-        if (held && ClientConfig.GPU_CACHE.get() && !shadersInUse()) {
+        if (held && ClientConfig.GPU_CACHE.get()) {
             draw(model, stack, type, pose, light, overlay);
-        } else {   // 画面のアイコンなどと、シェーダー使用中は、これまでどおり毎回組み立てる
+        } else {   // 画面のアイコンなどは、これまでどおり毎回組み立てる
             emit(model, stack, buffers.getBuffer(type), pose.last(), light, overlay);
         }
         if (context.firstPerson()) {
@@ -158,16 +158,20 @@ public final class GunMesh extends BlockEntityWithoutLevelRenderer {
 
     private static void draw(BakedModel model, ItemStack stack, RenderType type, PoseStack pose, int light,
                              int overlay) {
-        VertexBuffer mesh = CACHE.get(new Key(model, light, overlay));
+        // シェーダー使用中は Oculus が頂点の形式を拡張するので、別々に持つ
+        Key key = new Key(model, light, overlay, shadersInUse());
+        VertexBuffer mesh = CACHE.get(key);
         if (mesh == null) {
             BufferBuilder builder = new BufferBuilder(1 << 20);
             builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
             emit(model, stack, builder, new PoseStack().last(), light, overlay);
             mesh = new VertexBuffer(VertexBuffer.Usage.STATIC);
             mesh.bind();
-            mesh.upload(builder.end());
+            BufferBuilder.RenderedBuffer built = builder.end();
+            vertexBytes = built.drawState().format().getVertexSize();
+            mesh.upload(built);
             VertexBuffer.unbind();
-            CACHE.put(new Key(model, light, overlay), mesh);
+            CACHE.put(key, mesh);
             builds++;
         }
         // 面の向きはモデルの座標のままなので、光の向きのほうを逆に回して合わせる
@@ -178,6 +182,7 @@ public final class GunMesh extends BlockEntityWithoutLevelRenderer {
             RenderSystem.setShaderLights(back.transform(new Vector3f(lights[0])).normalize(),
                     back.transform(new Vector3f(lights[1])).normalize());
         }
+        gpuDraws++;
         mesh.bind();
         mesh.drawWithShader(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose.last().pose()),
                 RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
@@ -197,7 +202,7 @@ public final class GunMesh extends BlockEntityWithoutLevelRenderer {
         }
     }
 
-    private static boolean shadersInUse() {
+    static boolean shadersInUse() {
         if (!ModList.get().isLoaded("oculus")) return false;
         try {
             Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");

@@ -33,6 +33,11 @@ minecraft {
 
         client {
             property 'forge.enabledGameTestNamespaces', mod_id
+            if (project.hasProperty('shaderTest')) {
+                // 配布版の mod を開発環境で動かすための mixin の読み替え
+                property 'mixin.env.remapRefMap', 'true'
+                property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            }
         }
 
         server {
@@ -54,10 +59,19 @@ sourceSets.main.resources {
 
 repositories {
     mavenCentral()
+    maven {
+        url 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    // シェーダーを入れた自動テスト (-PshaderTest) のときだけ使う。配布 jar には入らない
+    if (project.hasProperty('shaderTest')) {
+        runtimeOnly fg.deobf('maven.modrinth:embeddium:UTbfe5d1')
+        runtimeOnly fg.deobf('maven.modrinth:oculus:iQ1SwGc3')
+    }
 }
 
 tasks.named('processResources', ProcessResources).configure {

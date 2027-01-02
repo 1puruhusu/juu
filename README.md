@@ -50,7 +50,7 @@ Minecraft 1.20.1 / Forge 47.4.28。地形MODとは独立して動き、後で統
 ## 描画の軽量化
 
 手に持った銃の形は一度だけ組み立てて GPU に置きます（`gpuGunCache = false` で従来どおり）。
-シェーダー（Oculus）使用中は、従来の描き方に自動で戻ります。
+シェーダー（Oculus）使用中も有効です。
 
 ## ビルド
 GitHub に push すると Actions がビルドし、Artifacts の `mod-jar` に jar が出ます。

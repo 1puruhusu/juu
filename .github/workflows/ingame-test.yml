@@ -36,6 +36,17 @@ jobs:
             sleep 90
             timeout 20m xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --refresh-dependencies --no-daemon > client.log 2>&1
           }
+      - name: Run shader test
+        continue-on-error: true
+        run: |
+          # 地形MOD（公開リポジトリ）の自作シェーダーをそのまま使う
+          git clone -q --depth 1 https://github.com/Na-puruhusu/Claude-ganbatene.git "$RUNNER_TEMP/terrain"
+          rm -f src/main/java/com/puruhusu/juu/client/AutoTest.java
+          cp ci/ShaderTest.java src/main/java/com/puruhusu/juu/client/
+          mkdir -p run/shaderpacks/terrain run/config
+          cp -r "$RUNNER_TEMP/terrain/src/main/resources/shaderpack/." run/shaderpacks/terrain/
+          printf 'shaderPack=terrain\nenableShaders=true\n' > run/config/oculus.properties
+          timeout 15m xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient -PshaderTest --no-daemon > shader.log 2>&1
       - name: Publish results
         if: always()
         run: |
@@ -45,6 +56,8 @@ jobs:
           grep -E 'AUTOTEST|Unable to|Missing|missing|ERROR|Exception|Caused by|FAILED|error:|juu|^\s+at com\.puruhusu' client.log | head -400 > out/summary.log || true
           grep -rhE 'spawnInvulnerableTime|LivingEntityRenderer/model$|f_115290_' build/createSrgToMcp build/createMcpToSrg 2>/dev/null | sed 's/^/SRG /' >> out/summary.log || true
           tail -200 client.log > out/tail.log || true
+          grep -E 'AUTOTEST|Exception|Caused by|[Ss]hader|^\s+at com\.puruhusu|What went wrong' shader.log | grep -vE 'REGISTRIES|ALSA|mixin/' | head -150 > out/shader_summary.log || true
+          tail -100 shader.log > out/shader_tail.log || true
           cd out
           git init -q -b ci-results
           git config user.name github-actions
