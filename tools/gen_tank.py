@@ -81,11 +81,17 @@ recipe('shell_apcr', {'I': m + 'gold_ingot', 'G': m + 'gunpowder', 'C': m + 'cop
 for lang, col in (('ja_jp', 0), ('en_us', 1)):
     p = A + f'lang/{lang}.json'
     d = json.load(open(p, encoding='utf-8'))
+    d.pop('key.juu.tank_shell', None)
     d.update({'subtitles.juu.' + k: v[col] for k, v in names.items()})
     for key, ja, en in (('item.juu.tank', '中戦車', 'Medium Tank'), ('entity.juu.tank', '中戦車', 'Medium Tank'),
                         ('entity.juu.tank_shell', '砲弾', 'Tank Shell'), ('item.juu.shell_ap', '徹甲弾', 'AP Shell'),
                         ('item.juu.shell_he', '榴弾', 'HE Shell'), ('item.juu.shell_apcr', '硬芯徹甲弾', 'APCR Shell'),
-                        ('key.juu.tank_shell', '戦車: 弾の切り替え', 'Tank: switch shell'),
-                        ('key.juu.tank_repair', '戦車: 修理', 'Tank: repair')):
+                        ('key.juu.tank_sniper', '戦車: 照準器', 'Tank: gunner sight'),
+                        ('key.juu.tank_binoculars', '戦車: 双眼鏡', 'Tank: binoculars'),
+                        ('key.juu.tank_free_look', '戦車: 見回し', 'Tank: free look'),
+                        ('key.juu.tank_repair', '戦車: 修理', 'Tank: repair'),
+                        ('key.juu.tank_gear_up', '戦車: 巡航を上げる', 'Tank: cruise up'),
+                        ('key.juu.tank_gear_down', '戦車: 巡航を下げる', 'Tank: cruise down'),
+                        ('key.juu.tank_leave', '戦車: 降りる', 'Tank: leave vehicle')):
         d[key] = ja if col == 0 else en
     json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)

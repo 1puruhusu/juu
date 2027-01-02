@@ -72,6 +72,11 @@
   "item.juu.shell_ap": "徹甲弾",
   "item.juu.shell_he": "榴弾",
   "item.juu.shell_apcr": "硬芯徹甲弾",
-  "key.juu.tank_shell": "戦車: 弾の切り替え",
-  "key.juu.tank_repair": "戦車: 修理"
+  "key.juu.tank_repair": "戦車: 修理",
+  "key.juu.tank_sniper": "戦車: 照準器",
+  "key.juu.tank_binoculars": "戦車: 双眼鏡",
+  "key.juu.tank_free_look": "戦車: 見回し",
+  "key.juu.tank_gear_up": "戦車: 巡航を上げる",
+  "key.juu.tank_gear_down": "戦車: 巡航を下げる",
+  "key.juu.tank_leave": "戦車: 降りる"
 }

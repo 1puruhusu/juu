@@ -239,7 +239,7 @@ public final class AutoTest {
         gear(mc, server, f - 950);
         mesh(mc, server, f - 1250);
         tank(mc, server, f - 1520);
-        if (f == 430 + 520 + 300 + 260 + 660) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
+        if (f == 430 + 520 + 300 + 260 + 780) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
                 + " holes=" + Fx.holes); System.out.println("AUTOTEST done"); mc.stop(); }
     }
 
@@ -423,7 +423,17 @@ public final class AutoTest {
 
     /** 走行、旋回、照準器、各部への射撃を確かめる。南 (+z) が yaw 0。 */
     private static void tank(Minecraft mc, MinecraftServer server, int p) {
-        if (p < 0 || p > 640) return;
+        if (p < 0 || p > 760) return;
+        // War Thunder 準拠の操作: Shift で降りない、見回し中は砲塔が止まる、巡航、J で降車
+        if (p == 642) { KeyMapping.click(TankClient.SNIPER.getKey()); o.keyShift.setDown(true); }
+        if (p == 662) { tankLog(mc, "shift_held sight=" + o.getCameraType().isFirstPerson()); o.keyShift.setDown(false);
+            TankClient.FREE_LOOK.setDown(true); }
+        if (p == 664) mc.player.setYRot(mc.player.getYRot() + 90);
+        if (p == 690) { tankLog(mc, "free_look"); shot(mc, "tank_8_freelook.png"); TankClient.FREE_LOOK.setDown(false);
+            KeyMapping.click(TankClient.GEAR_UP.getKey()); }
+        if (p == 730) { tankLog(mc, "cruise"); shot(mc, "tank_9_cruise.png"); KeyMapping.click(TankClient.GEAR_DOWN.getKey()); }
+        if (p == 750) KeyMapping.click(TankClient.LEAVE.getKey());
+        if (p == 758) { tankLog(mc, "left"); }
         var o = mc.options;
         if (p == 0) {
             o.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
@@ -447,8 +457,8 @@ public final class AutoTest {
             server.execute(() -> enemy = spawnTank(server, x, z, yaw));
             mc.player.setYRot(me.getYRot()); mc.player.setXRot(0);
         }
-        if (p == 340) { o.keyUse.setDown(true); }
-        if (p == 342) { o.keyUse.setDown(false); mc.player.setYRot(TankClient.riding().getYRot()); mc.player.setXRot(1.5F); }
+        if (p == 340) KeyMapping.click(TankClient.SNIPER.getKey());
+        if (p == 348) aimAt(mc, enemy.toWorld(new net.minecraft.world.phys.Vec3(0, 1.2, 2.4)));
         if (p == 370) { tankLog(mc, "sight"); shot(mc, "tank_4_sight.png"); o.keyAttack.setDown(true); }
         if (p == 372) { o.keyAttack.setDown(false); shot(mc, "tank_5_fire.png"); }
         if (p == 385) { tankLog(mc, "after_ap"); shot(mc, "tank_6_hit.png"); }
@@ -456,9 +466,9 @@ public final class AutoTest {
         if (p == 390) server.execute(() -> enemy.setYRot(enemy.getYRot() + 68));
         if (p == 460) { o.keyAttack.setDown(true); }
         if (p == 462) o.keyAttack.setDown(false);
-        if (p == 475) { tankLog(mc, "angled"); KeyMapping.click(TankClient.SWITCH.getKey()); }
-        if (p == 478) { o.keyUse.setDown(true); }
-        if (p == 480) { o.keyUse.setDown(false); tankLog(mc, "switched"); }
+        if (p == 475) { tankLog(mc, "angled"); KeyMapping.click(o.keyHotbarSlots[1].getKey()); }
+        if (p == 478) { tankLog(mc, "selected next=" + TankClient.riding().nextShell()); KeyMapping.click(o.keyHotbarSlots[1].getKey()); }
+        if (p == 484) tankLog(mc, "switched");
         if (p == 495) { shot(mc, "tank_7_after.png"); }
         // 側面を浅い角度で撃つと弾かれる
         if (p == 500) server.execute(() -> {
@@ -471,9 +481,16 @@ public final class AutoTest {
             mine.breakTrack(com.puruhusu.juu.tank.TankArmor.Part.TRACK_LEFT, null);
         });
         if (p == 505) { o.keyUp.setDown(true); tankLog(mc, "track_broken"); }
-        if (p == 530) { tankLog(mc, "cannot_move"); o.keyUp.setDown(false); TankClient.REPAIR.setDown(true); }
-        if (p == 636) { TankClient.REPAIR.setDown(false);
+        if (p == 530) { tankLog(mc, "cannot_move"); o.keyUp.setDown(false); }
+        if (p == 532) KeyMapping.click(TankClient.REPAIR.getKey());
+        if (p == 640) {
             System.out.println("AUTOTEST tank repaired leftBroken=" + TankClient.riding().broken(1)); }
+    }
+
+    private static void aimAt(Minecraft mc, net.minecraft.world.phys.Vec3 target) {
+        var d = target.subtract(mc.gameRenderer.getMainCamera().getPosition());
+        mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+        mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z))));
     }
 
     private static void say(Minecraft mc, String label) {

@@ -40,6 +40,8 @@ public class TankEntity extends Entity {
     private static final EntityDataAccessor<Integer> SHELL = data(EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> REPAIR = data(EntityDataSerializers.INT);
 
+    private static final EntityDataAccessor<Integer> NEXT = data(EntityDataSerializers.INT);
+
     private static <T> EntityDataAccessor<T> data(net.minecraft.network.syncher.EntityDataSerializer<T> s) {
         return SynchedEntityData.defineId(TankEntity.class, s);
     }
@@ -73,6 +75,7 @@ public class TankEntity extends Entity {
         entityData.define(BROKEN, 0);
         entityData.define(RELOAD, 0);
         entityData.define(SHELL, 0);
+        entityData.define(NEXT, 0);
         entityData.define(REPAIR, 0);
     }
 
@@ -98,6 +101,11 @@ public class TankEntity extends Entity {
 
     public ShellType shell() {
         return ShellType.of(entityData.get(SHELL));
+    }
+
+    /** 次に装填する弾。 */
+    public ShellType nextShell() {
+        return ShellType.of(entityData.get(NEXT));
     }
 
     public int repairProgress() {
@@ -216,8 +224,9 @@ public class TankEntity extends Entity {
                 playSound(TankRegistry.REPAIR.get(), 1F, 1F);
             }
             entityData.set(REPAIR, progress);
-        } else if (repairProgress() != 0) {
-            entityData.set(REPAIR, 0);
+        } else {
+            if (!still && repairProgress() > 0 || entityData.get(BROKEN) == 0 && hp() >= MAX_HP) repairing = false;
+            if (repairProgress() != 0) entityData.set(REPAIR, 0);
         }
     }
 
@@ -233,11 +242,16 @@ public class TankEntity extends Entity {
         repairing = value;
     }
 
-    public void switchShell() {
-        if (destroyed()) return;
-        entityData.set(SHELL, (entityData.get(SHELL) + 1) % ShellType.values().length);
-        entityData.set(RELOAD, reloadTime());
-        playSound(TankRegistry.BREECH.get(), 1F, 1F);
+    /** War Thunder と同じく、選ぶと次弾になる。同じ弾をもう一度選ぶと、今すぐ装填し直す。 */
+    public void selectShell(int index) {
+        if (destroyed() || index < 0 || index >= ShellType.values().length) return;
+        if (entityData.get(NEXT) != index) {
+            entityData.set(NEXT, index);
+        } else if (entityData.get(SHELL) != index) {
+            entityData.set(SHELL, index);
+            entityData.set(RELOAD, reloadTime());
+            playSound(TankRegistry.BREECH.get(), 1F, 1F);
+        }
     }
 
     public void fire(ServerPlayer gunner) {
@@ -248,6 +262,7 @@ public class TankEntity extends Entity {
             return;
         }
         entityData.set(RELOAD, reloadTime());
+        entityData.set(SHELL, entityData.get(NEXT));
         float t = entityData.get(TURRET), p = entityData.get(PITCH);
         Vec3 dir = gunDirection(t, p);
         Vec3 muzzle = trunnion(t).add(dir.scale(3.1));
@@ -431,6 +446,7 @@ public class TankEntity extends Entity {
         entityData.set(PITCH, tag.getFloat("GunPitch"));
         entityData.set(BROKEN, tag.getInt("Broken"));
         entityData.set(SHELL, tag.getInt("Shell"));
+        entityData.set(NEXT, tag.getInt("Shell"));
     }
 
     @Override

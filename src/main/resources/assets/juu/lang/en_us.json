@@ -72,6 +72,11 @@
   "item.juu.shell_ap": "AP Shell",
   "item.juu.shell_he": "HE Shell",
   "item.juu.shell_apcr": "APCR Shell",
-  "key.juu.tank_shell": "Tank: switch shell",
-  "key.juu.tank_repair": "Tank: repair"
+  "key.juu.tank_repair": "Tank: repair",
+  "key.juu.tank_sniper": "Tank: gunner sight",
+  "key.juu.tank_binoculars": "Tank: binoculars",
+  "key.juu.tank_free_look": "Tank: free look",
+  "key.juu.tank_gear_up": "Tank: cruise up",
+  "key.juu.tank_gear_down": "Tank: cruise down",
+  "key.juu.tank_leave": "Tank: leave vehicle"
 }

@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 
 /** クライアントからサーバーへの操作通知。 */
 public final class Network {
-    private static final String VERSION = "5";
+    private static final String VERSION = "6";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Juu.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -88,9 +88,9 @@ public final class Network {
         }
     }
 
-    /** 戦車の操作。AIM のときだけ砲塔の角度と俯仰を使う。 */
+    /** 戦車の操作。AIM は砲塔の角度と俯仰、SHELL は turret に弾の番号を入れる。 */
     public record Tank(int action, float turret, float pitch) {
-        public static final int AIM = 0, FIRE = 1, SWITCH = 2, REPAIR_ON = 3, REPAIR_OFF = 4;
+        public static final int AIM = 0, FIRE = 1, SHELL = 2, REPAIR = 3, DISMOUNT = 4;
 
         static void encode(Tank m, FriendlyByteBuf b) {
             b.writeByte(m.action);
@@ -109,9 +109,9 @@ public final class Network {
         switch (m.action()) {
             case Tank.AIM -> tank.aim(m.turret(), m.pitch());
             case Tank.FIRE -> tank.fire(player);
-            case Tank.SWITCH -> tank.switchShell();
-            case Tank.REPAIR_ON -> tank.setRepairing(true);
-            case Tank.REPAIR_OFF -> tank.setRepairing(false);
+            case Tank.SHELL -> tank.selectShell((int) m.turret());
+            case Tank.REPAIR -> tank.setRepairing(true);
+            case Tank.DISMOUNT -> player.stopRiding();
             default -> {
             }
         }
