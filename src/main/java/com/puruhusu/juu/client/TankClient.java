@@ -262,8 +262,8 @@ public final class TankClient {
                 g.renderOutline(x - 5, y - 5, 11, 11, 0xFFE8E040);
             }
         }
-        int x = 10, y = h - 86;
-        g.fill(x - 4, y - 4, x + 150, h - 8, 0x90000000);
+        int x = 10, y = 10;
+        g.fill(x - 4, y - 4, x + 150, y + 78, 0x90000000);
         g.drawString(font, "車体 " + (int) t.hp() + " / " + (int) TankEntity.MAX_HP, x, y, t.hp() < 35 ? 0xFF6060 : 0xFFFFFF);
         g.drawString(font, "速度 " + (int) Math.round(Math.abs(t.speed) * 72) + " km/h", x, y + 11, 0xFFFFFF);
         String ammo = "";
@@ -354,6 +354,10 @@ public final class TankClient {
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(180F - yaw));
             part(pose, buffers, light, "hull");
+            if (riding() == t && sight()) {   // 照準器は砲の外を見るので、自分の砲塔と砲は描かない
+                pose.popPose();
+                return;
+            }
             // 砲塔は旋回軸、砲はさらに俯仰軸を中心に回す（モデルの中心 (8, 0, 8) が原点）
             pose.translate(0, 0, -0.2);
             pose.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, t.turretO, t.turret)));

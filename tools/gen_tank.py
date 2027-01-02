@@ -75,7 +75,7 @@ def recipe(name, key, pattern, count=1):
 m = 'minecraft:'
 recipe('tank', {'I': m + 'iron_ingot', 'B': m + 'iron_block', 'P': m + 'piston'}, [' II', 'BBB', 'PPP'])
 recipe('shell_ap', {'I': m + 'iron_ingot', 'G': m + 'gunpowder', 'C': m + 'copper_ingot'}, ['I', 'G', 'C'], 4)
-recipe('shell_he', {'I': m + 'iron_ingot', 'G': m + 'gunpowder', 'C': m + 'copper_ingot'}, ['G', 'G', 'C'], 4)
+recipe('shell_he', {'G': m + 'gunpowder', 'C': m + 'copper_ingot'}, ['G', 'G', 'C'], 4)
 recipe('shell_apcr', {'I': m + 'gold_ingot', 'G': m + 'gunpowder', 'C': m + 'copper_ingot'}, ['I', 'G', 'C'], 4)
 
 for lang, col in (('ja_jp', 0), ('en_us', 1)):

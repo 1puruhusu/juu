@@ -239,7 +239,7 @@ public final class AutoTest {
         gear(mc, server, f - 950);
         mesh(mc, server, f - 1250);
         tank(mc, server, f - 1520);
-        if (f == 430 + 520 + 300 + 260 + 520) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
+        if (f == 430 + 520 + 300 + 260 + 660) { System.out.println("AUTOTEST fx casings=" + Fx.casings + " impacts=" + Fx.impacts
                 + " holes=" + Fx.holes); System.out.println("AUTOTEST done"); mc.stop(); }
     }
 
@@ -423,7 +423,7 @@ public final class AutoTest {
 
     /** 走行、旋回、照準器、各部への射撃を確かめる。南 (+z) が yaw 0。 */
     private static void tank(Minecraft mc, MinecraftServer server, int p) {
-        if (p < 0 || p > 500) return;
+        if (p < 0 || p > 640) return;
         var o = mc.options;
         if (p == 0) {
             o.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
@@ -460,6 +460,20 @@ public final class AutoTest {
         if (p == 478) { o.keyUse.setDown(true); }
         if (p == 480) { o.keyUse.setDown(false); tankLog(mc, "switched"); }
         if (p == 495) { shot(mc, "tank_7_after.png"); }
+        // 側面を浅い角度で撃つと弾かれる
+        if (p == 500) server.execute(() -> {
+            var a = new net.minecraft.world.phys.Vec3(-1.55, 1.2, -1);
+            var b = new net.minecraft.world.phys.Vec3(-0.55, 1.2, 3.5);
+            var hit = com.puruhusu.juu.tank.TankArmor.armor(a, b, 0);
+            enemy.onShell(com.puruhusu.juu.tank.ShellType.AP, hit, false, enemy.toWorld(b).subtract(enemy.toWorld(a)),
+                    40, null);
+            System.out.println("AUTOTEST tank grazing result=[" + com.puruhusu.juu.tank.TankEntity.lastResult + "]");
+            mine.breakTrack(com.puruhusu.juu.tank.TankArmor.Part.TRACK_LEFT, null);
+        });
+        if (p == 505) { o.keyUp.setDown(true); tankLog(mc, "track_broken"); }
+        if (p == 530) { tankLog(mc, "cannot_move"); o.keyUp.setDown(false); TankClient.REPAIR.setDown(true); }
+        if (p == 636) { TankClient.REPAIR.setDown(false);
+            System.out.println("AUTOTEST tank repaired leftBroken=" + TankClient.riding().broken(1)); }
     }
 
     private static void say(Minecraft mc, String label) {
