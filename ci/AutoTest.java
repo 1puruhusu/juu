@@ -424,6 +424,7 @@ public final class AutoTest {
     /** 走行、旋回、照準器、各部への射撃を確かめる。南 (+z) が yaw 0。 */
     private static void tank(Minecraft mc, MinecraftServer server, int p) {
         if (p < 0 || p > 760) return;
+        var o = mc.options;
         // War Thunder 準拠の操作: Shift で降りない、見回し中は砲塔が止まる、巡航、J で降車
         if (p == 642) { KeyMapping.click(TankClient.SNIPER.getKey()); o.keyShift.setDown(true); }
         if (p == 662) { tankLog(mc, "shift_held sight=" + o.getCameraType().isFirstPerson()); o.keyShift.setDown(false);
@@ -434,7 +435,6 @@ public final class AutoTest {
         if (p == 730) { tankLog(mc, "cruise"); shot(mc, "tank_9_cruise.png"); KeyMapping.click(TankClient.GEAR_DOWN.getKey()); }
         if (p == 750) KeyMapping.click(TankClient.LEAVE.getKey());
         if (p == 758) { tankLog(mc, "left"); }
-        var o = mc.options;
         if (p == 0) {
             o.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
             run(server, "kill @e[type=!player]", "time set noon", "clear @p", "gamemode creative @p",
