@@ -82,7 +82,8 @@ public final class TankClient {
         return Minecraft.getInstance().options.getCameraType().isFirstPerson();
     }
 
-    @SubscribeEvent
+    // ほかの処理の後、ゲームがキーを読む直前に動く
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
     public static void onTick(TickEvent.ClientTickEvent event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
